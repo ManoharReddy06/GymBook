@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="500 ml water container">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#202024"/>
+      <stop offset="100%" stop-color="#141416"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.28"/>
+      <stop offset="22%" stop-color="#93c5fd" stop-opacity="0.10"/>
+      <stop offset="78%" stop-color="#60a5fa" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.20"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="jugCapGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="220" height="220" rx="22" fill="url(#bgGrad)"/>
+  <circle cx="176" cy="40" r="34" fill="#60a5fa" opacity="0.08"/>
+  <circle cx="38" cy="184" r="24" fill="#a78bfa" opacity="0.08"/>
+
+  <ellipse cx="110" cy="186" rx="46" ry="8.5" fill="url(#shadowGrad)"/>
+  <rect x="97" y="42" width="26" height="14" rx="4" fill="url(#capGrad)"/>
+  <rect x="99" y="56" width="22" height="10" rx="2" fill="#27272a" stroke="#60a5fa" stroke-width="2"/>
+  <path d="M99 66 C99 74, 80 82, 80 96 L80 174 Q80 184 94 184 L126 184 Q140 184 140 174 L140 96 C140 82, 121 74, 121 66 Z" fill="url(#glassGrad)" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M82 104 Q96 99 110 104 T138 104 L138 173 Q138 181 126 181 L94 181 Q82 181 82 173 Z" fill="url(#waterGrad)"/>
+  <ellipse cx="110" cy="104" rx="28" ry="4.5" fill="#bae6fd" opacity="0.88"/>
+  <rect x="82" y="128" width="56" height="24" rx="4" fill="#ffffff" fill-opacity="0.86"/>
+  <text x="110" y="144" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#f4f4f5">500 ML</text>
+  <path d="M90 96 L90 170" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
+
+  <g transform="translate(14 14)">
+    <rect width="62" height="26" rx="13" fill="#26262a" stroke="#3f3f46" stroke-width="1.5"/>
+    <text x="31" y="17.5" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#f4f4f5">500 ml</text>
+  </g>
+</svg>

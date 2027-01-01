@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | Welcome to Body Build Tracking{% endblock %}
+
+{% block content %}
+<section class="welcome-hero {% if not welcome_hero_expanded %}is-collapsed{% endif %}" data-collapsible aria-labelledby="welcome-heading">
+    <div class="section-header collapsible-row welcome-hero-header">
+        <h1 id="welcome-heading" class="welcome-title">Welcome to Body Build Tracking</h1>
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="{% if welcome_hero_expanded %}true{% else %}false{% endif %}" aria-label="{% if welcome_hero_expanded %}Collapse section{% else %}Expand section{% endif %}" title="{% if welcome_hero_expanded %}Collapse{% else %}Expand{% endif %}">{% if welcome_hero_expanded %}&minus;{% else %}+{% endif %}</button>
+    </div>
+
+    <div class="collapsible-body welcome-hero-body" data-collapse-body {% if not welcome_hero_expanded %}hidden{% endif %}>
+        <p class="welcome-lead">Every set, rep, and body check-in in one place.</p>
+        <p class="welcome-subtitle">
+            Plan your weekly training, record every gym session in seconds, and follow your
+            body transformation through clear history views, progress photos, and visual charts.
+        </p>
+
+        <ul class="feature-highlights welcome-highlights">
+            <li>Plan weekly workout splits with clear exercise variation diagrams</li>
+            <li>Log workouts, exercise sets, reps, and weight per set &mdash; plus bodyweight and cardio minutes</li>
+            <li>Track daily, weekly, monthly, and yearly body weight, BMI targets, and measurements</li>
+            <li>Upload and compare date-stamped progress photos alongside your check-in history</li>
+            <li>View growth, volume, and strength trends on the Analytics dashboard</li>
+            <li>Get same-day reminders showing what you trained on this weekday last week</li>
+        </ul>
+    </div>
+</section>
+
+{% if workout_suggestion %}
+<section class="dashboard-suggestion-banner" data-collapsible aria-labelledby="suggestion-heading">
+    <div class="section-header collapsible-row">
+        <div class="suggestion-banner-main">
+            <div class="suggestion-pill-row">
+                <span class="suggestion-notif-pill">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span>{{ workout_suggestion.weekday_name }} Workout Reminder</span>
+                </span>
+                {% if workout_suggestion.has_history and workout_suggestion.all_logged_today %}
+                <span class="suggestion-done-pill">&#x2713; Logged Today</span>
+                {% endif %}
+            </div>
+            <h2 id="suggestion-heading">{{ workout_suggestion.headline }}</h2>
+            <p>{{ workout_suggestion.subtext }}</p>
+        </div>
+
+        <div class="collapsible-header-controls">
+            <a href="{% url 'workouts:workout_tracking' %}?date={{ workout_suggestion.today_iso }}"
+                class="btn btn-primary btn-sm">
+                {% if workout_suggestion.all_logged_today %}View Today&apos;s Log{% else %}Log Today&apos;s Workout{% endif %}
+            </a>
+            {% if workout_suggestion.variations %}
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true"
+                aria-label="Collapse section" title="Collapse">&minus;</button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if workout_suggestion.variations %}
+    <div class="collapsible-body" data-collapse-body>
+        <div class="suggestion-variations-grid">
+            {% for var in workout_suggestion.variations %}
+            <a href="{% url 'workouts:workout_tracking' %}?date={{ workout_suggestion.today_iso }}"
+                class="roadmap-card roadmap-card-link suggestion-var-card">
+                <div class="suggestion-var-header">
+                    <div class="suggestion-var-badges">
+                        <span class="module-tag">{{ var.category_emoji }} {{ var.category_label }}</span>
+                        {% if var.logged_today %}
+                        <span class="suggestion-card-logged">&#x2713; Today</span>
+                        {% endif %}
+                    </div>
+                    <h3>{{ var.variation_name }}</h3>
+                </div>
+
+                <div class="suggestion-var-thumb">
+                    {% if var.image %}
+                    <img src="{% static var.image %}?v=3" alt="{{ var.variation_name }} form diagram"
+                        class="suggestion-var-image" width="260" height="260" loading="lazy">
+                    {% else %}
+                    <span class="suggestion-thumb-fallback" aria-hidden="true">{{ var.emoji }}</span>
+                    {% endif %}
+                </div>
+
+                <p class="suggestion-var-meta">{{ var.summary_badge }} &bull; {{ var.volume_badge }}</p>
+
+                <div class="suggestion-sets-list">
+                    {% if var.is_cardio %}
+                    <span class="suggestion-set-chip">
+                        <strong>Session:</strong> {{ var.duration_minutes }} min
+                    </span>
+                    {% else %}
+                    {% for s in var.sets %}
+                    <span class="suggestion-set-chip">
+                        <strong>Set {{ s.set_number }}:</strong>
+                        {% if s.is_bodyweight %}
+                        {{ s.reps }} reps
+                        {% else %}
+                        {{ s.weight }} kg &times; {{ s.reps }} reps
+                        {% endif %}
+                    </span>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <span class="suggestion-card-cta">
+                    {% if var.logged_today %}Edit Today &rarr;{% else %}Log This Today &rarr;{% endif %}
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<section class="roadmap-section" data-collapsible aria-labelledby="roadmap-heading">
+    <div class="section-header collapsible-row">
+        <div>
+            <h2 id="roadmap-heading">Workspace Modules</h2>
+            <p>Select a module from the sidebar or preview tracking &amp; analytics tools below.</p>
+        </div>
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+    <div class="roadmap-grid">
+        <a href="{% url 'analytics:dashboard' %}" class="roadmap-card roadmap-card-link">
+            <span class="module-tag">Sidebar Page</span>
+            <h3>Analytics</h3>
+            <p>
+                Visualize growth and loss charts for daily/variation workouts, lifting volume,
+                body weight targets, and body measurements.
+            </p>
+        </a>
+
+        <a href="{% url 'workouts:workout_tracking' %}" class="roadmap-card roadmap-card-link">
+            <span class="module-tag">Sidebar Page</span>
+            <h3>Workout Tracking</h3>
+            <p>
+                Capture each training session, exercise name, set count, reps completed, and
+                exact weight lifted per set or rep.
+            </p>
+        </a>
+
+        <a href="{% url 'accounts:progress_tracking' %}" class="roadmap-card roadmap-card-link">
+            <span class="module-tag">Sidebar Page</span>
+            <h3>Progress Tracking</h3>
+            <p>
+                Log daily weigh-ins, body measurements, and progress photos across Daily,
+                Weekly, Monthly, and Yearly timelines.
+            </p>
+        </a>
+
+        <a href="{% url 'accounts:profile' %}" class="roadmap-card roadmap-card-link">
+            <span class="module-tag">Account</span>
+            <h3>Profile &amp; Security</h3>
+            <p>
+                Keep your account details and password up to date from the top-right account menu.
+            </p>
+        </a>
+    </div>
+    </div>
+</section>
+{% endblock %}

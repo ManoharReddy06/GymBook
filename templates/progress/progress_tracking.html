@@ -1,0 +1,1144 @@
+{% extends "base.html" %}
+
+{% block title %}Progress Tracking | GymBook{% endblock %}
+
+{% block content %}
+<div class="page-note" data-dismissible-note="progress_tracking_{{ user.id }}">
+    <p class="page-note-text">
+        Progress Tracking keeps your body check-in schedule, weight, optional measurements, and physique photos organized by date.
+        Select your check-in plan first, log results for any date below, and review your photos and body details in history.
+    </p>
+    <button type="button" class="alert-close" data-dismiss-note aria-label="Close progress tracking note">
+        &times;
+    </button>
+</div>
+
+{% if show_plan_setup %}
+<section class="progress-plan-card" data-collapsible aria-labelledby="progress-plan-heading">
+    <div class="progress-plan-header collapsible-row">
+        <div>
+            <span class="eyebrow">Step 1 • Tracking Cadence</span>
+            <h1 id="progress-plan-heading" class="splits-heading">Select Your Progress Plan</h1>
+            <p class="splits-subheading">
+                Choose when you want to track your body progress so check-ins stay consistent.
+            </p>
+        </div>
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+    <form method="post" action="{% url 'accounts:progress_tracking' %}" class="progress-plan-form" data-progress-plan-form>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_plan">
+        <input type="hidden" name="current_date" value="{{ selected_date_iso }}">
+        <input type="hidden" name="view_mode" value="{{ view_mode }}">
+        <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+
+        <div class="plan-goal-block">
+            <span class="form-label">Select Goal Process</span>
+            <div class="plan-goal-grid" role="radiogroup" aria-label="Weight goal process">
+                <label class="plan-goal-card {% if plan.goal_type == 'bulk' %}is-selected{% endif %}" data-goal-type-card="bulk">
+                    <input type="radio" name="goal_type" value="bulk" data-goal-type-radio {% if plan.goal_type == 'bulk' %}checked{% endif %}>
+                    <span class="plan-card-badge" aria-hidden="true">&#128170;</span>
+                    <div>
+                        <h2 class="plan-card-title">Bulk (Weight Gain)</h2>
+                        <p class="plan-card-desc">Track weight gained each check-in until you hit your target.</p>
+                    </div>
+                </label>
+
+                <label class="plan-goal-card {% if plan.goal_type == 'cut' %}is-selected{% endif %}" data-goal-type-card="cut">
+                    <input type="radio" name="goal_type" value="cut" data-goal-type-radio {% if plan.goal_type == 'cut' %}checked{% endif %}>
+                    <span class="plan-card-badge" aria-hidden="true">&#128293;</span>
+                    <div>
+                        <h2 class="plan-card-title">Cut (Weight Loss)</h2>
+                        <p class="plan-card-desc">Track weight lost each check-in down to your lean target.</p>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="plan-goal-metrics-grid">
+            <div class="form-group">
+                <label for="plan-starting-weight-input" class="form-label">
+                    Current Weight <span class="label-unit-badge">kg</span>
+                </label>
+                <input
+                    type="number"
+                    step="0.1"
+                    min="10"
+                    max="500"
+                    name="starting_weight_kg"
+                    id="plan-starting-weight-input"
+                    class="form-input"
+                    value="{{ plan_starting_weight_input }}"
+                    placeholder="e.g. 63"
+                    data-plan-starting-weight
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="plan-target-weight-input" class="form-label">
+                    Target Weight <span class="label-unit-badge">kg</span>
+                </label>
+                <input
+                    type="number"
+                    step="0.1"
+                    min="10"
+                    max="500"
+                    name="target_weight_kg"
+                    id="plan-target-weight-input"
+                    class="form-input"
+                    value="{{ plan_target_weight_input }}"
+                    placeholder="e.g. 65"
+                    data-plan-target-weight
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="plan-height-input" class="form-label">
+                    Height <span class="label-optional-badge">cm • For Current &amp; Target BMI</span>
+                </label>
+                <input
+                    type="number"
+                    step="0.1"
+                    min="50"
+                    max="300"
+                    name="height_cm"
+                    id="plan-height-input"
+                    class="form-input"
+                    value="{{ plan_height_input }}"
+                    placeholder="e.g. 177.8 (5'10&quot;)"
+                    data-plan-height
+                >
+                <div class="height-ftin-helper">
+                    <span class="height-ftin-label">Or ft / in:</span>
+                    <input type="number" min="3" max="8" step="1" class="form-input ftin-input" placeholder="ft" aria-label="Height feet" data-height-feet>
+                    <input type="number" min="0" max="11" step="1" class="form-input ftin-input" placeholder="in" aria-label="Height inches" data-height-inches>
+                    <span class="height-ftin-readout" data-height-ftin-readout></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="plan-bmi-preview-row">
+            <div class="plan-bmi-preview" data-plan-bmi-preview aria-live="polite">
+                Enter your weight &amp; height above to preview Current BMI, Target BMI &amp; Healthy Weight Range.
+            </div>
+            <button
+                type="button"
+                class="bmi-eye-btn"
+                data-open-bmi-modal
+                aria-label="View BMI classification table and formula"
+                title="View BMI classification table and formula"
+            >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>BMI Index</span>
+            </button>
+        </div>
+
+        <div class="plan-frequency-block">
+            <span class="form-label">How often do you want to track?</span>
+        </div>
+        <div class="plan-frequency-grid" role="radiogroup" aria-label="Progress tracking frequency">
+            <label class="plan-frequency-card {% if plan.frequency == 'daily' %}is-selected{% endif %}" data-plan-frequency-card="daily">
+                <input type="radio" name="frequency" value="daily" data-plan-frequency {% if plan.frequency == 'daily' %}checked{% endif %}>
+                <span class="plan-card-badge" aria-hidden="true">&#128197;</span>
+                <div>
+                    <h2 class="plan-card-title">Every Day</h2>
+                    <p class="plan-card-desc">Track morning weight and daily progress trends.</p>
+                </div>
+            </label>
+
+            <label class="plan-frequency-card {% if plan.frequency == 'weekly' %}is-selected{% endif %}" data-plan-frequency-card="weekly">
+                <input type="radio" name="frequency" value="weekly" data-plan-frequency {% if plan.frequency == 'weekly' %}checked{% endif %}>
+                <span class="plan-card-badge" aria-hidden="true">&#128260;</span>
+                <div>
+                    <h2 class="plan-card-title">Weekly</h2>
+                    <p class="plan-card-desc">Check in once a week on your chosen day (e.g., Every Saturday).</p>
+                </div>
+            </label>
+
+            <label class="plan-frequency-card {% if plan.frequency == 'monthly' %}is-selected{% endif %}" data-plan-frequency-card="monthly">
+                <input type="radio" name="frequency" value="monthly" data-plan-frequency {% if plan.frequency == 'monthly' %}checked{% endif %}>
+                <span class="plan-card-badge" aria-hidden="true">&#128200;</span>
+                <div>
+                    <h2 class="plan-card-title">Monthly</h2>
+                    <p class="plan-card-desc">Pick a fixed date each month for body &amp; photo milestones.</p>
+                </div>
+            </label>
+        </div>
+
+        <div class="plan-subpicker" data-weekly-day-group {% if plan.frequency != 'weekly' %}hidden{% endif %}>
+            <div class="plan-subpicker-header">
+                <span class="form-label">Which day each week?</span>
+                <span class="plan-preview-hint" data-weekly-preview>Every {{ plan.get_weekly_day_display }}</span>
+            </div>
+            <div class="weekday-pills-grid" role="radiogroup" aria-label="Weekly check-in day">
+                {% for day in days_of_week %}
+                <label class="weekday-pill {% if plan.weekly_day == day.index %}is-selected{% endif %}" data-weekly-day-pill>
+                    <input type="radio" name="weekly_day" value="{{ day.index }}" data-day-name="{{ day.name }}" {% if plan.weekly_day == day.index %}checked{% endif %}>
+                    <span class="weekday-pill-short">{{ day.short }}</span>
+                    <span class="weekday-pill-name">{{ day.name }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="plan-subpicker" data-monthly-day-group {% if plan.frequency != 'monthly' %}hidden{% endif %}>
+            <div class="plan-subpicker-header">
+                <label for="monthly-day-select" class="form-label">Which day of the month?</label>
+                <span class="plan-preview-hint">Months shorter than your chosen date use the last day of the month.</span>
+            </div>
+            <div class="monthly-select-wrap">
+                <select name="monthly_day" id="monthly-day-select" class="form-input">
+                    {% for day in month_days %}
+                    <option value="{{ day.value }}" {% if plan.monthly_day == day.value %}selected{% endif %}>
+                        Every {{ day.label }} of the month
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="plan-footer-row">
+            <div class="unit-choice-group">
+                <span class="form-label">Body Measurement Unit</span>
+                <div class="unit-toggle-pills">
+                    <label class="unit-pill">
+                        <input type="radio" name="measurement_unit" value="in" {% if plan.measurement_unit == 'in' %}checked{% endif %}>
+                        <span>Inches (in)</span>
+                    </label>
+                    <label class="unit-pill">
+                        <input type="radio" name="measurement_unit" value="cm" {% if plan.measurement_unit == 'cm' %}checked{% endif %}>
+                        <span>Centimeters (cm)</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Progress Plan
+            </button>
+        </div>
+    </form>
+    </div>
+</section>
+{% else %}
+<section class="saved-splits-banner goal-summary-banner" data-collapsible aria-labelledby="saved-plan-heading">
+    <div class="saved-splits-top">
+        <div>
+            <span class="eyebrow">Active Progress Plan</span>
+            <h1 id="saved-plan-heading" class="saved-splits-title">
+                {% if plan.goal_type == 'cut' %}&#128293;{% else %}&#128170;{% endif %} {{ plan.get_goal_type_display }} &bull; {{ plan_summary }}
+            </h1>
+            <p class="saved-splits-subtitle">
+                <span class="plan-status-badge">{{ due_status_text }}</span>
+                <span class="footer-dot" aria-hidden="true">&bull;</span>
+                <span>Unit: <strong>{{ plan.measurement_unit }}</strong></span>
+                {% if effective_height_display %}
+                <span class="footer-dot" aria-hidden="true">&bull;</span>
+                <span>Height: <strong>{{ effective_height_display }}</strong>{% if bmi_weight_ranges %} ({{ bmi_weight_ranges.height_ft_in }}){% endif %}</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+
+    {% if target_weight_display != '--' %}
+    <div class="goal-tracker-grid">
+        <div class="goal-tracker-tile">
+            <span class="history-stat-label">Current Weight &amp; BMI</span>
+            <strong class="goal-tile-value">{{ effective_current_weight_display }}</strong>
+            {% if current_bmi %}
+            <span class="goal-tile-sub">Current BMI: <strong>{{ current_bmi.value }}</strong> ({{ current_bmi.category }})</span>
+            {% else %}
+            <span class="goal-tile-sub">Add height in Edit Plan or check-in for BMI</span>
+            {% endif %}
+        </div>
+
+        <div class="goal-tracker-tile">
+            <span class="history-stat-label">Target Weight &amp; BMI</span>
+            <strong class="goal-tile-value">{{ target_weight_display }}</strong>
+            {% if target_bmi %}
+            <span class="goal-tile-sub">Target BMI: <strong>{{ target_bmi.value }}</strong> ({{ target_bmi.category }})</span>
+            {% else %}
+            <span class="goal-tile-sub">Goal process: {{ plan.get_goal_type_display }}</span>
+            {% endif %}
+        </div>
+
+        <div class="goal-tracker-tile">
+            <span class="history-stat-label">Remaining to Target</span>
+            {% if goal_status %}
+            <strong class="goal-tile-value goal-remaining-value is-{{ goal_status.trend }}">{{ goal_status.badge_text }}</strong>
+            <span class="goal-tile-sub">{{ goal_status.banner_text }}</span>
+            {% else %}
+            <strong class="goal-tile-value">--</strong>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if goal_status and goal_status.progress_pct is not None %}
+    <div class="goal-progress-wrap">
+        <div class="goal-progress-labels">
+            <span>Start: {{ starting_weight_display }}</span>
+            <span>{{ goal_status.change_since_start_text }} ({{ goal_status.progress_pct }}%)</span>
+            <span>Target: {{ target_weight_display }}</span>
+        </div>
+        <div class="goal-progress-track" role="progressbar" aria-valuenow="{{ goal_status.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="goal-progress-fill" style="width: {{ goal_status.progress_pct }}%;"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if bmi_weight_ranges %}
+    <div class="bmi-height-index-bar">
+        <div class="bmi-height-index-text">
+            <strong>Healthy Weight ({{ bmi_weight_ranges.height_cm }} cm / {{ bmi_weight_ranges.height_ft_in }}):</strong>
+            <span>{{ bmi_weight_ranges.healthy_range_text }} (BMI 18.5 – 24.9)</span>
+            <span class="footer-dot" aria-hidden="true">&bull;</span>
+            <span class="bmi-index-cutoffs">Underweight: {{ bmi_weight_ranges.underweight_cutoff_text }} &bull; Overweight: {{ bmi_weight_ranges.overweight_range_text }}</span>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if goal_status and goal_status.reached %}
+    <div class="target-reached-panel">
+        <div class="target-reached-copy">
+            <h2 class="additional-measurements-title">&#127942; Target {{ target_weight_display }} Reached! Set Your Next Goal</h2>
+            <p class="card-subtitle">
+                Lock in this milestone and continue from {{ effective_current_weight_display }} toward your next target weight (e.g., {{ suggested_next_target }} kg).
+            </p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:progress_tracking' %}" class="target-reached-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="set_new_target">
+            <input type="hidden" name="current_date" value="{{ selected_date_iso }}">
+            <input type="hidden" name="view_mode" value="{{ view_mode }}">
+            <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+
+            <div class="target-reached-fields">
+                <div class="form-group">
+                    <label for="inline-new-goal-type" class="form-label">Goal Process</label>
+                    <select name="goal_type" id="inline-new-goal-type" class="form-input">
+                        <option value="bulk" {% if plan.goal_type == 'bulk' %}selected{% endif %}>Bulk (Weight Gain)</option>
+                        <option value="cut" {% if plan.goal_type == 'cut' %}selected{% endif %}>Cut (Weight Loss)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="inline-new-target-input" class="form-label">New Target Weight (kg)</label>
+                    <input
+                        type="number"
+                        step="0.1"
+                        min="10"
+                        max="500"
+                        name="new_target_weight_kg"
+                        id="inline-new-target-input"
+                        class="form-input"
+                        value="{{ suggested_next_target }}"
+                        placeholder="e.g. 70"
+                        required
+                    >
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm">Lock In &amp; Set New Target</button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if milestones %}
+    <div class="milestones-strip">
+        <span class="history-stat-label">Completed Targets:</span>
+        <div class="milestones-badges">
+            {% for milestone in milestones %}
+            <span class="milestone-badge">&#127942; {{ milestone.badge_label }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div class="progress-plan-actions-bar">
+        <button type="button" class="btn btn-primary btn-sm" data-open-new-target-modal>
+            Set New Target
+        </button>
+        <form method="post" action="{% url 'accounts:progress_tracking' %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reopen_plan">
+            <input type="hidden" name="current_date" value="{{ selected_date_iso }}">
+            <input type="hidden" name="view_mode" value="{{ view_mode }}">
+            <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Edit Plan</button>
+        </form>
+        <button
+            type="button"
+            class="bmi-eye-btn"
+            data-open-bmi-modal
+            aria-label="Open full BMI table and formula"
+        >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>BMI Chart &amp; Formula</span>
+        </button>
+    </div>
+    </div>
+</section>
+{% endif %}
+
+<section id="checkin-form" class="progress-checkin-card {% if show_plan_setup %}is-locked{% endif %}" data-collapsible aria-labelledby="checkin-heading">
+    <div class="progress-checkin-header">
+        <div>
+            <h2 id="checkin-heading" class="saved-splits-title">Log Body Check-In &amp; Photos</h2>
+            <p class="saved-splits-subtitle">
+                {% if show_plan_setup %}
+                    Save your progress plan above first to unlock body tracking and photo uploads.
+                {% else %}
+                    Record weight, optional measurements, and progress pictures for any date.
+                {% endif %}
+            </p>
+        </div>
+
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+
+    {% if not show_plan_setup %}
+    <div class="progress-date-bar">
+        <div class="progress-date-bar-field">
+            <label for="progress-date-input" class="form-label">Check-In Date</label>
+            <input
+                type="date"
+                id="progress-date-input"
+                class="form-input date-picker-input"
+                value="{{ selected_date_iso }}"
+                data-progress-date-picker
+                data-base-url="{% url 'accounts:progress_tracking' %}"
+                data-view-mode="{{ view_mode }}"
+            >
+        </div>
+        <span class="progress-date-status-pill {% if loaded_entry %}is-editing{% endif %}">
+            {% if loaded_entry %}Editing: {{ selected_date_display }}{% else %}New entry: {{ selected_date_display }}{% endif %}
+        </span>
+    </div>
+    {% endif %}
+
+    <form
+        method="post"
+        action="{% url 'accounts:progress_tracking' %}"
+        enctype="multipart/form-data"
+        class="progress-entry-form"
+        data-progress-entry-form
+    >
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_entry">
+        <input type="hidden" name="date" id="progress-form-date-hidden" value="{{ selected_date_iso }}">
+        <input type="hidden" name="loaded_entry_date" value="{{ loaded_entry_date_iso }}">
+        <input type="hidden" name="view_mode" value="{{ view_mode }}">
+        <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+
+        <fieldset class="progress-fieldset" {{show_plan_setup|yesno:'disabled,'}}>
+            <div class="progress-primary-grid">
+                <div class="form-group">
+                    <label for="progress-weight-input" class="form-label">
+                        Weight <span class="label-unit-badge">kg</span>
+                    </label>
+                    <input
+                        type="number"
+                        step="0.1"
+                        min="10"
+                        max="500"
+                        name="weight_kg"
+                        id="progress-weight-input"
+                        class="form-input"
+                        value="{{ loaded_weight }}"
+                        placeholder="e.g. 74.5"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="progress-height-input" class="form-label">
+                        Height <span class="label-optional-badge">cm • Optional (skip if unchanged)</span>
+                    </label>
+                    <input
+                        type="number"
+                        step="0.1"
+                        min="50"
+                        max="300"
+                        name="height_cm"
+                        id="progress-height-input"
+                        class="form-input"
+                        value="{{ loaded_height }}"
+                        placeholder="{% if last_recorded_height %}Saved height: {{ last_recorded_height }} cm (skip if unchanged){% elif effective_height_display %}Plan height: {{ effective_height_display }} (skip if unchanged){% else %}e.g. 175 (skip mostly){% endif %}"
+                    >
+                    {% if last_recorded_height %}
+                    <label class="use-last-value-toggle" for="use-last-height-checkbox">
+                        <input
+                            type="checkbox"
+                            name="use_last_height"
+                            value="1"
+                            id="use-last-height-checkbox"
+                            data-use-last-height
+                            data-last-height="{{ last_recorded_height }}"
+                        >
+                        <span>Use last entered height ({{ last_recorded_height }} cm{% if last_recorded_height_ft_in %} / {{ last_recorded_height_ft_in }}{% endif %})</span>
+                    </label>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="additional-measurements-block is-collapsed" data-collapsible>
+                <div class="additional-measurements-top">
+                    <div>
+                        <h3 class="additional-measurements-title">Additional Body Measurements (Optional)</h3>
+                        <p class="card-subtitle">Chest, biceps, waist, thigh &amp; calf muscle sizes.</p>
+                    </div>
+                    <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="false" aria-label="Expand section" title="Expand">+</button>
+                </div>
+
+                <div class="collapsible-body" data-collapse-body hidden>
+                    <div class="progress-clean-unit-row">
+                        <span class="card-subtitle">Choose unit for body sizes</span>
+                        <div class="unit-selector-inline">
+                            <label for="progress-unit-select" class="form-label">Unit</label>
+                            <select name="measurement_unit" id="progress-unit-select" class="form-input unit-select-compact" data-measurement-unit-select>
+                                <option value="in" {% if active_unit == 'in' %}selected{% endif %}>Inches (in)</option>
+                                <option value="cm" {% if active_unit == 'cm' %}selected{% endif %}>Centimeters (cm)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="measurements-fields-grid">
+                        {% for field in measurement_inputs %}
+                        <div class="form-group">
+                            <label for="id-{{ field.field }}" class="form-label">
+                                {{ field.label }} <span class="label-unit-badge" data-unit-badge>{{ active_unit }}</span>
+                            </label>
+                            <input
+                                type="number"
+                                step="0.1"
+                                min="3"
+                                max="300"
+                                name="{{ field.field }}"
+                                id="id-{{ field.field }}"
+                                class="form-input"
+                                value="{{ field.value }}"
+                                placeholder="e.g. {{ field.placeholder }}"
+                            >
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="additional-measurements-block is-collapsed" data-collapsible>
+                <div class="additional-measurements-top">
+                    <div>
+                        <h3 class="additional-measurements-title">Additional Check-In Note (Optional)</h3>
+                        <p class="card-subtitle">Optional session mood or weigh-in context.</p>
+                    </div>
+                    <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="false" aria-label="Expand section" title="Expand">+</button>
+                </div>
+                <div class="collapsible-body" data-collapse-body hidden>
+                    <div class="form-group">
+                        <label for="progress-notes-input" class="form-label">Check-In Note (Optional)</label>
+                        <input
+                            type="text"
+                            name="notes"
+                            id="progress-notes-input"
+                            maxlength="240"
+                            class="form-input"
+                            value="{% if loaded_entry %}{{ loaded_entry.notes }}{% endif %}"
+                            placeholder="e.g. Morning fasted weigh-in, lean pump"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <div class="photo-upload-panel">
+                <div class="photo-upload-header-clean">
+                    <div>
+                        <h3 class="additional-measurements-title">Progress Pictures for {{ selected_date_display }}</h3>
+                        <p class="card-subtitle">Upload 1–6 photos (JPG, PNG, WebP • max 10 MB each).</p>
+                    </div>
+                    <label for="progress-photos-input" class="btn btn-secondary btn-sm photo-upload-btn">
+                        &#128247; Choose Pictures
+                    </label>
+                </div>
+
+                <input
+                    type="file"
+                    name="photos"
+                    id="progress-photos-input"
+                    accept="image/*"
+                    multiple
+                    class="visually-hidden-file"
+                    data-photo-file-input
+                >
+
+                <div class="form-group">
+                    <label for="progress-photo-caption" class="form-label">Photo Label / Pose (Optional)</label>
+                    <input
+                        type="text"
+                        name="photo_caption"
+                        id="progress-photo-caption"
+                        maxlength="80"
+                        class="form-input"
+                        placeholder="e.g. Front relaxed, Side chest, Back double bicep"
+                    >
+                </div>
+
+                <div class="selected-photo-previews" data-photo-preview-list hidden></div>
+            </div>
+
+            <div class="progress-submit-row">
+                <button type="submit" class="btn btn-primary" data-submit-label="Saving Check-In...">
+                    Save Progress Check-In
+                </button>
+            </div>
+        </fieldset>
+    </form>
+
+    {% if loaded_photos %}
+    <div class="loaded-date-photos-box">
+        <h3 class="additional-measurements-title">Already Stored for {{ selected_date_display }}</h3>
+        <div class="progress-photo-strip">
+            {% for photo in loaded_photos %}
+            <div class="progress-photo-tile">
+                <button
+                    type="button"
+                    class="progress-photo-trigger"
+                    data-open-photo-modal
+                    data-photo-url="{{ photo.url }}"
+                    data-photo-caption="{{ photo.caption|default:selected_date_display }}"
+                >
+                    <img src="{{ photo.url }}" alt="{{ photo.caption|default:'Progress check-in photo' }}" class="progress-photo-img" loading="lazy">
+                </button>
+                <div class="progress-photo-meta">
+                    <span class="progress-photo-caption">{{ photo.caption|default:"Check-in photo" }}</span>
+                    <div class="photo-tile-actions">
+                        <button
+                            type="button"
+                            class="photo-download-btn"
+                            data-photo-download-trigger
+                            data-single-url="{{ photo.download_url }}"
+                            data-bunch-url="{{ loaded_entry_download_all_url }}"
+                            data-photo-count="{{ loaded_entry_photo_count }}"
+                            data-photo-label="{{ photo.caption|default:'Check-in photo' }}"
+                            data-photo-date="{{ selected_date_display }}"
+                            aria-label="Download photo"
+                            title="Download photo"
+                        >
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                        </button>
+                        <form method="post" action="{% url 'accounts:progress_tracking' %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_photo">
+                            <input type="hidden" name="photo_id" value="{{ photo.id }}">
+                            <input type="hidden" name="current_date" value="{{ selected_date_iso }}">
+                            <input type="hidden" name="view_mode" value="{{ view_mode }}">
+                            <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+                            <button type="submit" class="photo-delete-btn" aria-label="Delete photo">&times;</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    </div>
+</section>
+
+<section id="progress-history" class="progress-history-section" data-collapsible aria-labelledby="progress-history-heading">
+    <div class="history-header-card">
+        <div class="history-title-row">
+            <div>
+                <h2 id="progress-history-heading" class="saved-splits-title">Progress History &amp; Photos</h2>
+                <p class="saved-splits-subtitle">
+                    Compare check-ins, body measurements, and photos by timeline or date range (5 per page).
+                </p>
+            </div>
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+
+        <div class="history-stats-grid progress-history-stats-row">
+            <div class="history-stat-box">
+                <span class="history-stat-label">Filtered Check-Ins</span>
+                <strong class="history-stat-value">{{ filtered_checkins_count }}</strong>
+                <span class="stat-delta-pill">{{ total_checkins }} total</span>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Filtered Photos</span>
+                <strong class="history-stat-value">{{ filtered_photos_count }}</strong>
+                <span class="stat-delta-pill">{{ total_photos }} total</span>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Avg Weight</span>
+                <strong class="history-stat-value">{{ filtered_avg_weight_display }}</strong>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Period Change</span>
+                {% if filtered_weight_delta %}
+                <strong class="history-stat-value">{{ filtered_weight_delta.text }}</strong>
+                {% elif total_weight_delta %}
+                <strong class="history-stat-value">{{ total_weight_delta.text }}</strong>
+                <span class="stat-delta-pill">Overall</span>
+                {% else %}
+                <strong class="history-stat-value">--</strong>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="progress-history-controls">
+            <nav class="progress-view-tabs" aria-label="Progress timeline view">
+                <a href="{% url 'accounts:progress_tracking' %}?date={{ selected_date_iso }}&view=all{% if filter_query_str %}&{{ filter_query_str }}{% endif %}#progress-history" class="view-tab-link {% if view_mode == 'all' %}is-active{% endif %}">
+                    All / Daily
+                </a>
+                <a href="{% url 'accounts:progress_tracking' %}?date={{ selected_date_iso }}&view=weekly{% if filter_query_str %}&{{ filter_query_str }}{% endif %}#progress-history" class="view-tab-link {% if view_mode == 'weekly' %}is-active{% endif %}">
+                    Weekly
+                </a>
+                <a href="{% url 'accounts:progress_tracking' %}?date={{ selected_date_iso }}&view=monthly{% if filter_query_str %}&{{ filter_query_str }}{% endif %}#progress-history" class="view-tab-link {% if view_mode == 'monthly' %}is-active{% endif %}">
+                    Monthly
+                </a>
+                <a href="{% url 'accounts:progress_tracking' %}?date={{ selected_date_iso }}&view=yearly{% if filter_query_str %}&{{ filter_query_str }}{% endif %}#progress-history" class="view-tab-link {% if view_mode == 'yearly' %}is-active{% endif %}">
+                    Yearly
+                </a>
+            </nav>
+        </div>
+
+        {% url 'accounts:progress_tracking' as progress_url %}
+        {% include "_history_filter_bar.html" with form_action=progress_url filter_id_prefix="progress-history" extra_hidden_date=selected_date_iso extra_hidden_view=view_mode date_filter=date_filter clear_url=clear_url export_pdf_url=export_pdf_url %}
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+    {% if view_mode == 'all' %}
+        {% if history_cards %}
+        <div class="progress-history-list">
+            {% for entry in history_cards %}
+            <article class="progress-history-card">
+                <div class="progress-history-card-top">
+                    <div class="progress-history-date-wrap">
+                        <h3 class="history-day-title">{{ entry.formatted_date }}</h3>
+                        <div class="progress-card-badges">
+                            {% if entry.weight_display %}
+                            <span class="splits-counter">{{ entry.weight_display }}</span>
+                            {% endif %}
+                            {% if entry.weight_delta %}
+                            <span class="stat-delta-pill is-{{ entry.weight_delta.trend }}">{{ entry.weight_delta.text }}</span>
+                            {% endif %}
+                            {% if entry.target_status %}
+                            <span class="stat-delta-pill is-{{ entry.target_status.trend }}">{{ entry.target_status.badge_text }}</span>
+                            {% endif %}
+                            {% if entry.is_plan_day %}
+                            <span class="day-status-pill">Plan Day</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="history-day-actions">
+                        {% if entry.photos %}
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm entry-download-btn"
+                            data-entry-download-btn
+                            data-bunch-url="{{ entry.download_all_url }}"
+                            data-photo-count="{{ entry.photo_count }}"
+                            data-photo-date="{{ entry.formatted_date }}"
+                        >
+                            &#x2B07; Download{% if entry.photo_count > 1 %} ({{ entry.photo_count }}){% endif %}
+                        </button>
+                        {% endif %}
+                        <a href="{% url 'accounts:progress_tracking' %}?date={{ entry.date_iso }}#checkin-form" class="btn btn-secondary btn-sm">
+                            Edit / Add Photos
+                        </a>
+                        <form method="post" action="{% url 'accounts:progress_tracking' %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_entry">
+                            <input type="hidden" name="entry_id" value="{{ entry.id }}">
+                            <input type="hidden" name="current_date" value="{{ selected_date_iso }}">
+                            <input type="hidden" name="view_mode" value="{{ view_mode }}">
+                            <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+                            <button type="submit" class="btn btn-ghost btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+
+                {% if entry.photos %}
+                <div class="progress-photo-strip history-photos-top">
+                    {% for photo in entry.photos %}
+                    <div class="progress-photo-tile">
+                        <button
+                            type="button"
+                            class="progress-photo-trigger"
+                            data-open-photo-modal
+                            data-photo-url="{{ photo.url }}"
+                            data-download-url="{{ photo.download_url }}"
+                            data-photo-caption="{{ photo.caption|default:entry.formatted_date }}"
+                        >
+                            <img src="{{ photo.url }}" alt="{{ photo.caption|default:'Progress photo' }}" class="progress-photo-img" loading="lazy">
+                        </button>
+                        <div class="progress-photo-meta">
+                            <span class="progress-photo-caption">{{ photo.caption|default:"Check-in photo" }}</span>
+                            <button
+                                type="button"
+                                class="photo-download-btn"
+                                data-photo-download-trigger
+                                data-single-url="{{ photo.download_url }}"
+                                data-bunch-url="{{ entry.download_all_url }}"
+                                data-photo-count="{{ entry.photo_count }}"
+                                data-photo-label="{{ photo.caption|default:'Check-in photo' }}"
+                                data-photo-date="{{ entry.formatted_date }}"
+                                aria-label="Download photo"
+                                title="Download photo"
+                            >
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if entry.details %}
+                <div class="progress-details-grid">
+                    {% for detail in entry.details %}
+                    <div class="progress-detail-chip">
+                        <span class="progress-detail-label">{{ detail.label }}</span>
+                        <strong class="progress-detail-value">{{ detail.value }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if entry.notes %}
+                <p class="progress-entry-note">{{ entry.notes }}</p>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% include "_pagination.html" with page_obj=page_obj base_query=pagination_query anchor="#progress-history" label="Progress history pagination" %}
+        {% else %}
+        <section class="empty-history-card">
+            <h2>No Progress Check-Ins Yet</h2>
+            <p class="card-subtitle">
+                Save your progress plan above, enter your weight or measurements, and upload your first date-stamped photo.
+            </p>
+        </section>
+        {% endif %}
+    {% else %}
+        {% if grouped_periods %}
+        <div class="progress-history-list">
+            {% for period in grouped_periods %}
+            <article class="progress-history-card">
+                <div class="progress-history-card-top">
+                    <div>
+                        <h3 class="history-day-title">{{ period.title }}</h3>
+                        <p class="history-day-split">
+                            {{ period.subtitle }} &bull; {{ period.checkin_count }} check-in{% if period.checkin_count != 1 %}s{% endif %} &bull; {{ period.photo_count }} photo{% if period.photo_count != 1 %}s{% endif %}
+                        </p>
+                    </div>
+
+                    <div class="progress-card-badges">
+                        {% if period.avg_weight_display %}
+                        <span class="splits-counter">Avg: {{ period.avg_weight_display }}</span>
+                        {% endif %}
+                        {% if period.latest_weight_display %}
+                        <span class="day-status-pill">Latest: {{ period.latest_weight_display }}</span>
+                        {% endif %}
+                        {% if period.period_delta %}
+                        <span class="stat-delta-pill is-{{ period.period_delta.trend }}">{{ period.period_delta.text }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if period.photos %}
+                <div class="progress-photo-strip history-photos-top">
+                    {% for photo in period.photos %}
+                    <div class="progress-photo-tile">
+                        <button
+                            type="button"
+                            class="progress-photo-trigger"
+                            data-open-photo-modal
+                            data-photo-url="{{ photo.url }}"
+                            data-download-url="{{ photo.download_url }}"
+                            data-photo-caption="{{ photo.caption|default:period.title }}"
+                        >
+                            <img src="{{ photo.url }}" alt="{{ photo.caption|default:'Period progress photo' }}" class="progress-photo-img" loading="lazy">
+                        </button>
+                        <div class="progress-photo-meta">
+                            <span class="progress-photo-caption">{{ photo.caption|default:"Check-in photo" }}</span>
+                            <a
+                                href="{{ photo.download_url }}"
+                                class="photo-download-btn"
+                                data-track-download
+                                aria-label="Download photo"
+                                title="Download photo"
+                            >
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if period.latest_details %}
+                <div class="progress-details-grid">
+                    {% for detail in period.latest_details %}
+                    <div class="progress-detail-chip">
+                        <span class="progress-detail-label">{{ detail.label }}</span>
+                        <strong class="progress-detail-value">{{ detail.value }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% include "_pagination.html" with page_obj=page_obj base_query=pagination_query anchor="#progress-history" label="Progress history pagination" %}
+        {% else %}
+        <section class="empty-history-card">
+            <h2>No Data for This Timeline View</h2>
+            <p class="card-subtitle">Log check-ins above to unlock {{ view_mode }} body summaries.</p>
+        </section>
+        {% endif %}
+    {% endif %}
+    </div>
+</section>
+
+<div class="split-modal-backdrop" id="progress-photo-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="photo-lightbox-card">
+        <div class="split-modal-header">
+            <h2 id="lightbox-caption" class="lightbox-title">Progress Photo</h2>
+            <div class="collapsible-header-controls">
+                <a href="#" id="lightbox-download-link" class="btn btn-secondary btn-sm" data-track-download hidden>&#x2B07; Download</a>
+                <button type="button" class="alert-close" data-close-photo-modal aria-label="Close photo preview">&times;</button>
+            </div>
+        </div>
+        <div class="lightbox-image-frame">
+            <img src="" alt="Full progress photo" id="lightbox-image" class="lightbox-image">
+        </div>
+    </div>
+</div>
+
+<div
+    class="split-modal-backdrop"
+    id="bmi-reference-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bmi-modal-title"
+    data-height-cm="{{ effective_height_cm_raw }}"
+    data-current-weight="{{ effective_current_weight_raw }}"
+    data-target-weight="{{ target_weight_raw }}"
+    hidden
+>
+    <div class="bmi-modal-card">
+        <div class="split-modal-header">
+            <div>
+                <h2 id="bmi-modal-title" class="lightbox-title">BMI Index Classification &amp; Formula</h2>
+                <p class="card-subtitle">Healthy weight range for your height plus BMI categories and math.</p>
+            </div>
+            <button type="button" class="alert-close" data-close-bmi-modal aria-label="Close BMI chart modal">&times;</button>
+        </div>
+
+        <div class="bmi-modal-summary" data-bmi-modal-summary>
+            {% if bmi_weight_ranges %}
+            <div class="bmi-summary-chip">
+                <span class="history-stat-label">Height</span>
+                <strong>{{ bmi_weight_ranges.height_cm }} cm ({{ bmi_weight_ranges.height_ft_in }})</strong>
+            </div>
+            <div class="bmi-summary-chip is-healthy">
+                <span class="history-stat-label">Healthy Weight Range</span>
+                <strong>{{ bmi_weight_ranges.healthy_range_text }}</strong>
+            </div>
+            {% if current_bmi %}
+            <div class="bmi-summary-chip">
+                <span class="history-stat-label">Current BMI</span>
+                <strong>{{ current_bmi.value }} ({{ current_bmi.category }})</strong>
+            </div>
+            {% endif %}
+            {% if target_bmi %}
+            <div class="bmi-summary-chip">
+                <span class="history-stat-label">Target BMI</span>
+                <strong>{{ target_bmi.value }} ({{ target_bmi.category }})</strong>
+            </div>
+            {% endif %}
+            {% else %}
+            <p class="card-subtitle">Enter your height above to calculate exact kg ranges for every BMI tier.</p>
+            {% endif %}
+        </div>
+
+        <div class="bmi-table-wrap">
+            <table class="bmi-table">
+                <thead>
+                    <tr>
+                        <th>BMI Range</th>
+                        <th>Category</th>
+                        <th>Weight for Height</th>
+                        <th>Body Meaning</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="bmi-row-underweight" data-bmi-row="underweight">
+                        <td>Below 18.5</td>
+                        <td>
+                            <strong>Underweight</strong>
+                            <span class="bmi-row-tags" data-bmi-row-tags="underweight"></span>
+                        </td>
+                        <td data-bmi-weight-cell="underweight">{% if bmi_weight_ranges %}{{ bmi_weight_ranges.underweight_cutoff_text }}{% else %}--{% endif %}</td>
+                        <td>Low body mass — Bulk / gain healthy lean weight</td>
+                    </tr>
+                    <tr class="bmi-row-normal" data-bmi-row="normal">
+                        <td>18.5 – 24.9</td>
+                        <td>
+                            <strong>Healthy Weight</strong>
+                            <span class="bmi-row-tags" data-bmi-row-tags="normal"></span>
+                        </td>
+                        <td data-bmi-weight-cell="normal">{% if bmi_weight_ranges %}{{ bmi_weight_ranges.healthy_range_text }}{% else %}--{% endif %}</td>
+                        <td>Ideal healthy weight zone for fitness &amp; longevity</td>
+                    </tr>
+                    <tr class="bmi-row-overweight" data-bmi-row="overweight">
+                        <td>25.0 – 29.9</td>
+                        <td>
+                            <strong>Overweight (Fatty / Excess Fat)</strong>
+                            <span class="bmi-row-tags" data-bmi-row-tags="overweight"></span>
+                        </td>
+                        <td data-bmi-weight-cell="overweight">{% if bmi_weight_ranges %}{{ bmi_weight_ranges.overweight_range_text }}{% else %}--{% endif %}</td>
+                        <td>Extra body fat zone for average frames (or high muscle bulk)</td>
+                    </tr>
+                    <tr class="bmi-row-obese" data-bmi-row="obese">
+                        <td>30.0 &amp; above</td>
+                        <td>
+                            <strong>Obese (High Body Fat)</strong>
+                            <span class="bmi-row-tags" data-bmi-row-tags="obese"></span>
+                        </td>
+                        <td data-bmi-weight-cell="obese">{% if bmi_weight_ranges %}{{ bmi_weight_ranges.obese_cutoff_text }}{% else %}--{% endif %}</td>
+                        <td>High body-fat risk zone — Cut / fat-loss recommended</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bmi-formula-box">
+            <h3 class="additional-measurements-title">BMI &amp; Healthy Weight Formula</h3>
+            <p class="bmi-formula-line">
+                <code>BMI = Weight (kg) &divide; Height (m)&sup2;</code>
+                <span class="footer-dot" aria-hidden="true">&bull;</span>
+                <code>Height (m) = Height (cm) &divide; 100</code>
+            </p>
+            <p class="bmi-formula-line">
+                <code>Healthy Weight Range (kg) = 18.5 &times; Height (m)&sup2; to 24.9 &times; Height (m)&sup2;</code>
+            </p>
+            <p class="bmi-formula-example" data-bmi-formula-example>
+                {% if bmi_weight_ranges and current_bmi and effective_current_weight_raw %}
+                For {{ bmi_weight_ranges.height_cm }} cm ({{ bmi_weight_ranges.height_ft_in }}): {{ effective_current_weight_raw }} kg &divide; ({{ bmi_weight_ranges.height_cm }} &divide; 100)&sup2; = <strong>{{ current_bmi.value }} BMI</strong> &bull; Healthy weight = <strong>{{ bmi_weight_ranges.healthy_range_text }}</strong>
+                {% else %}
+                Example (5&apos;10&quot; / 177.8 cm, 63 kg): 63 &divide; (1.778 &times; 1.778) = <strong>19.9 BMI</strong> &bull; Healthy weight = <strong>58.5 &ndash; 78.7 kg</strong>
+                {% endif %}
+            </p>
+            <p class="card-subtitle">
+                Tip: Strength athletes carrying high lean muscle can read slightly higher on BMI while remaining lean — track waist size &amp; check-in photos alongside BMI.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="split-modal-backdrop" id="new-target-modal" role="dialog" aria-modal="true" aria-labelledby="new-target-modal-title" hidden>
+    <div class="split-modal-card">
+        <div class="split-modal-header">
+            <div>
+                <h2 id="new-target-modal-title">Set New Weight Target</h2>
+                <p class="card-subtitle">
+                    Current weight: {{ effective_current_weight_display }}. Update your target weight anytime or advance after reaching your goal.
+                </p>
+            </div>
+            <button type="button" class="alert-close" data-close-new-target-modal aria-label="Close modal">&times;</button>
+        </div>
+
+        <form method="post" action="{% url 'accounts:progress_tracking' %}" class="auth-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="set_new_target">
+            <input type="hidden" name="current_date" value="{{ selected_date_iso }}">
+            <input type="hidden" name="view_mode" value="{{ view_mode }}">
+            <input type="hidden" name="history_date" value="{{ history_date_iso }}">
+
+            <div class="form-group">
+                <label for="modal-new-goal-type" class="form-label">Goal Process</label>
+                <select name="goal_type" id="modal-new-goal-type" class="form-input">
+                    <option value="bulk" {% if plan.goal_type == 'bulk' %}selected{% endif %}>Bulk (Weight Gain)</option>
+                    <option value="cut" {% if plan.goal_type == 'cut' %}selected{% endif %}>Cut (Weight Loss)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="modal-new-target-input" class="form-label">New Target Weight (kg)</label>
+                <input
+                    type="number"
+                    step="0.1"
+                    min="10"
+                    max="500"
+                    name="new_target_weight_kg"
+                    id="modal-new-target-input"
+                    class="form-input"
+                    value="{{ suggested_next_target }}"
+                    placeholder="e.g. 70"
+                    required
+                >
+            </div>
+
+            <div class="split-modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-new-target-modal>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save New Target</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="split-modal-backdrop" id="photo-download-modal" role="dialog" aria-modal="true" aria-labelledby="download-modal-title" hidden>
+    <div class="split-modal-card photo-download-modal-card">
+        <div class="split-modal-header">
+            <div>
+                <h2 id="download-modal-title">Download Progress Photos</h2>
+                <p class="card-subtitle" id="download-modal-subtitle">Choose single photo or download all as ZIP.</p>
+            </div>
+            <button type="button" class="alert-close" data-close-download-modal aria-label="Close download options">&times;</button>
+        </div>
+
+        <div class="download-choice-options">
+            <a href="#" id="download-bunch-link" class="btn btn-primary btn-block" data-track-download>
+                Download All Photos (ZIP)
+            </a>
+            <a href="#" id="download-single-link" class="btn btn-secondary btn-block" data-track-download hidden>
+                Download This Photo Only
+            </a>
+            <div class="download-individual-list" id="download-individual-list" hidden></div>
+        </div>
+
+        <div class="split-modal-actions">
+            <button type="button" class="btn btn-ghost btn-sm" data-close-download-modal>Cancel</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

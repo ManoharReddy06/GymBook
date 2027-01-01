@@ -1,0 +1,40 @@
+{% if page_obj and page_obj.paginator.count > 0 %}
+<nav class="history-pagination" aria-label="{{ label|default:'History pagination' }}">
+    <p class="pagination-summary">
+        Showing <strong>{{ page_obj.end_index }}</strong> of <strong>{{ page_obj.paginator.count }}</strong>
+        {% if page_obj.paginator.num_pages > 1 %}
+            <span class="pagination-page-meta">&bull; Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% endif %}
+    </p>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="pagination-controls">
+        {% if page_obj.has_previous %}
+            <a href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}{{ anchor|default:'' }}" class="btn btn-secondary btn-sm pagination-btn">&larr; Previous</a>
+        {% else %}
+            <span class="btn btn-secondary btn-sm pagination-btn is-disabled" aria-disabled="true">&larr; Previous</span>
+        {% endif %}
+
+        <div class="pagination-numbers">
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                    <span class="pagination-num is-active" aria-current="page">{{ num }}</span>
+                {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                    <a href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ num }}{{ anchor|default:'' }}" class="pagination-num">{{ num }}</a>
+                {% elif num >= page_obj.number|add:"-1" and num <= page_obj.number|add:"1" %}
+                    <a href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ num }}{{ anchor|default:'' }}" class="pagination-num">{{ num }}</a>
+                {% elif num == page_obj.number|add:"-2" or num == page_obj.number|add:"2" %}
+                    <span class="pagination-ellipsis" aria-hidden="true">&hellip;</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if base_query %}{{ base_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}{{ anchor|default:'' }}" class="btn btn-secondary btn-sm pagination-btn">Next &rarr;</a>
+        {% else %}
+            <span class="btn btn-secondary btn-sm pagination-btn is-disabled" aria-disabled="true">Next &rarr;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</nav>
+{% endif %}

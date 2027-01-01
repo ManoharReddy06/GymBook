@@ -1,0 +1,2277 @@
+/* ==========================================================================
+   GymBook — GymPal Matte Obsidian Theme (FINAL)
+   Palette anchored on rgb(18, 18, 18) = #121212.
+   ========================================================================== */
+
+:root {
+    --gympal-dark: 1;
+    color-scheme: dark;
+
+    /* Exact GymPal matte obsidian palette */
+    --gp-bg: #121212;
+    --gp-surface: #181818;
+    --gp-surface-2: #1f1f1f;
+    --gp-surface-3: #262626;
+    --gp-line: rgba(255, 255, 255, 0.08);
+    --gp-line-strong: rgba(255, 255, 255, 0.16);
+    --gp-ink: #f4f4f5;
+    --gp-ink-2: #a1a1aa;
+    --gp-ink-3: #71717a;
+
+    /* Primary high-contrast pill accent + restrained data semantics */
+    --gp-primary: #f4f4f5;
+    --gp-primary-hover: #ffffff;
+    --gp-primary-ink: #121212;
+    --gp-blue: #60a5fa;
+    --gp-blue-soft: rgba(96, 165, 250, 0.14);
+    --gp-blue-line: rgba(96, 165, 250, 0.28);
+    --gp-green: #34d399;
+    --gp-green-soft: rgba(52, 211, 153, 0.14);
+    --gp-green-line: rgba(52, 211, 153, 0.28);
+    --gp-amber: #fbbf24;
+    --gp-amber-soft: rgba(251, 191, 36, 0.14);
+    --gp-amber-line: rgba(251, 191, 36, 0.3);
+    --gp-purple: #a78bfa;
+    --gp-purple-soft: rgba(167, 139, 250, 0.14);
+    --gp-purple-line: rgba(167, 139, 250, 0.28);
+    --gp-danger: #f87171;
+    --gp-danger-soft: rgba(248, 113, 113, 0.14);
+    --gp-danger-line: rgba(248, 113, 113, 0.3);
+
+    /* Unified Desktop Scale */
+    --t-h1: 1.65rem;
+    --t-h2: 1.2rem;
+    --t-h3: 0.96rem;
+    --t-body: 0.88rem;
+    --t-meta: 0.76rem;
+    --t-stat: 1.42rem;
+    --t-pad-card: 1.3rem;
+    --t-pad-box: 1rem;
+    --t-radius-card: 18px;
+    --t-radius-box: 14px;
+    --t-radius-ctl: 12px;
+    --t-radius-pill: 999px;
+    --t-ctl-h: 42px;
+    --t-gap: 0.85rem;
+
+    /* Sync base vars */
+    --bg: var(--gp-bg);
+    --bg-accent: var(--gp-surface);
+    --surface: var(--gp-surface);
+    --surface-card: var(--gp-surface-2);
+    --surface-elevated: var(--gp-surface-2);
+    --border: var(--gp-line);
+    --border-focus: var(--gp-primary);
+    --text: var(--gp-ink);
+    --text-muted: var(--gp-ink-2);
+    --accent: var(--gp-primary);
+    --accent-hover: var(--gp-primary-hover);
+    --accent-soft: var(--gp-surface-3);
+    --accent-gradient: linear-gradient(135deg, #f4f4f5 0%, #d4d4d8 100%);
+    --danger: var(--gp-danger);
+    --danger-soft: var(--gp-danger-soft);
+    --emerald: var(--gp-green);
+}
+
+/* Global Matte Obsidian Canvas */
+html,
+body {
+    background: var(--gp-bg);
+    color: var(--gp-ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.gym-bg-pattern {
+    opacity: 0.04;
+    filter: invert(1);
+}
+
+a {
+    color: var(--gp-blue);
+}
+
+a:hover {
+    color: #93c5fd;
+}
+
+strong {
+    color: var(--gp-ink);
+}
+
+/* Seamless Top Header (GymPal Style) */
+.site-header {
+    background: rgba(18, 18, 18, 0.94);
+    border-bottom: 1px solid var(--gp-line);
+    box-shadow: none;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.header-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    min-height: 64px;
+}
+
+.brand-icon {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.brand-text {
+    font-weight: 800;
+    color: var(--gp-ink);
+    letter-spacing: -0.025em;
+}
+
+.nav-link {
+    color: var(--gp-ink-2);
+    border-radius: var(--t-radius-pill);
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+    background: var(--gp-surface-2);
+    color: var(--gp-ink);
+}
+
+.user-name {
+    color: var(--gp-ink);
+}
+
+.menu-trigger {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: 999px;
+}
+
+.menu-trigger:hover {
+    background: var(--gp-surface-3);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+
+.downloads-badge {
+    background: var(--gp-primary);
+    color: var(--gp-primary-ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.user-dropdown {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.dropdown-header {
+    border-bottom-color: var(--gp-line);
+}
+
+.dropdown-label {
+    color: var(--gp-ink-3);
+}
+
+.dropdown-user,
+.dropdown-item {
+    color: var(--gp-ink);
+}
+
+.dropdown-item:hover,
+.dropdown-item.is-active {
+    background: var(--gp-surface-3);
+    color: #ffffff;
+}
+
+.dropdown-item-danger {
+    color: var(--gp-danger);
+}
+
+.dropdown-item-danger:hover {
+    background: var(--gp-danger-soft);
+    color: #fca5a5;
+}
+
+.menu-divider {
+    border-top-color: var(--gp-line);
+}
+
+.download-history-item {
+    background: var(--gp-surface);
+    border-color: var(--gp-line);
+}
+
+.download-item-label {
+    color: var(--gp-ink);
+}
+
+.download-item-meta,
+.downloads-empty-note {
+    color: var(--gp-ink-2);
+}
+
+.download-type-pill {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.download-type-pill.is-bunch {
+    background: var(--gp-purple-soft);
+    border-color: var(--gp-purple-line);
+    color: var(--gp-purple);
+}
+
+/* Curated Layout Frame */
+.page-shell>.app-shell,
+.page-shell>.container,
+.footer-inner {
+    max-width: 1380px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.page-shell {
+    padding: 1.35rem 0 2.75rem;
+}
+
+/* Sidebar */
+.app-sidebar {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-card);
+    box-shadow: none;
+}
+
+.sidebar-link {
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--gp-ink-2);
+    font-weight: 600;
+}
+
+.sidebar-link:hover {
+    background: var(--gp-surface-2);
+    color: var(--gp-ink);
+}
+
+.sidebar-link.is-active {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+/* GymPal Capsule Buttons */
+.btn {
+    border-radius: var(--t-radius-pill);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    min-height: var(--t-ctl-h);
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.btn-sm {
+    min-height: 36px;
+    font-size: 0.82rem;
+    padding: 0.42rem 0.95rem;
+}
+
+.btn-xs {
+    min-height: 30px;
+    font-size: 0.74rem;
+    padding: 0.28rem 0.7rem;
+}
+
+.btn-primary {
+    background: var(--gp-primary);
+    border: 1px solid var(--gp-primary);
+    color: var(--gp-primary-ink);
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    background: var(--gp-primary-hover);
+    border-color: var(--gp-primary-hover);
+    color: #000000;
+    box-shadow: none;
+}
+
+.btn-secondary {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    box-shadow: none;
+}
+
+.btn-secondary:hover {
+    background: var(--gp-surface-3);
+    border-color: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+}
+
+.btn-ghost {
+    background: transparent;
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink-2);
+}
+
+.btn-ghost:hover {
+    background: var(--gp-surface-2);
+    border-color: var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.btn-warning {
+    background: var(--gp-amber-soft);
+    border: 1px solid var(--gp-amber-line);
+    color: var(--gp-amber);
+}
+
+.btn-danger {
+    background: var(--gp-danger-soft);
+    border: 1px solid var(--gp-danger-line);
+    color: var(--gp-danger);
+}
+
+.btn-danger:hover {
+    background: var(--gp-danger);
+    border-color: var(--gp-danger);
+    color: #121212;
+}
+
+/* Matte Obsidian Outer Cards */
+.page-note {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+    color: var(--gp-ink-2);
+    font-size: var(--t-body);
+    padding: 0.72rem 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.welcome-hero,
+.dashboard-suggestion-banner,
+.roadmap-section,
+.history-header-card,
+.history-day-card,
+.saved-splits-banner,
+.date-toolbar,
+.progress-plan-card,
+.progress-checkin-card,
+.progress-history-card,
+.analytics-card,
+.variation-category,
+.auth-card,
+.empty-history-card,
+.history-empty-card,
+.splits-onboarding,
+.diet-import-summary,
+.chart-empty-state {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-card);
+    box-shadow: none;
+    padding: var(--t-pad-card);
+    color: var(--gp-ink);
+}
+
+.welcome-hero::before,
+.analytics-header-card::before,
+.diet-header-card::before,
+.water-header-card::before,
+.consistency-section-card::before {
+    content: none;
+}
+
+.analytics-header-card,
+.diet-header-card,
+.water-header-card,
+.diet-catalog-section,
+.diet-meals-section {
+    margin-bottom: 1.1rem;
+}
+
+.analytics-charts-stack {
+    gap: 1.1rem;
+}
+
+/* Typography Hierarchy */
+h1,
+h2,
+h3,
+h4,
+.welcome-title,
+.saved-splits-title,
+.splits-heading,
+.section-header h2,
+.analytics-card-header .saved-splits-title,
+.variation-category-title,
+.history-day-title,
+.history-entry-name,
+.additional-measurements-title,
+.diet-meal-card-head h3,
+.food-card-name,
+.variation-name,
+.day-card-title,
+.plan-card-title,
+.water-container-title,
+.roadmap-card h3,
+.roadmap-card.suggestion-var-card h3,
+.split-modal-header h2,
+.date-picker-label,
+.date-status-day,
+.diet-import-title-row,
+.diet-meal-item-info strong,
+.water-log-chip-text strong,
+.saved-split-value,
+.pagination-summary strong {
+    color: var(--gp-ink);
+}
+
+h1,
+.welcome-title,
+.aside-title,
+#analytics-heading,
+#diet-heading,
+#water-heading,
+#saved-plan-heading,
+#progress-plan-heading,
+#splits-heading,
+#saved-splits-heading {
+    font-size: var(--t-h1);
+    line-height: 1.24;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+h2,
+.saved-splits-title,
+.splits-heading,
+.section-header h2,
+.analytics-card-header .saved-splits-title,
+.variation-category-title,
+.split-modal-header h2,
+.empty-history-card h2,
+.history-empty-card h2 {
+    font-size: var(--t-h2);
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+h3,
+.roadmap-card h3,
+.roadmap-card.suggestion-var-card h3,
+.history-day-title,
+.history-entry-name,
+.additional-measurements-title,
+.diet-meal-card-head h3,
+.food-card-name,
+.variation-name,
+.day-card-title,
+.plan-card-title,
+.water-container-title {
+    font-size: var(--t-h3);
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+p,
+.welcome-subtitle,
+.saved-splits-subtitle,
+.splits-subheading,
+.section-header p,
+.card-subtitle,
+.roadmap-card p,
+.page-note-text,
+.feature-highlights li,
+.diet-delete-note,
+.diet-import-line,
+.diet-meal-item-info span,
+.water-log-chip-text span,
+.food-card-note,
+.variation-tag,
+.day-card-empty,
+.plan-card-desc,
+.goal-tile-sub,
+.date-status-split,
+.date-status-empty,
+.pagination-summary,
+.pagination-page-meta,
+.chart-empty-state {
+    color: var(--gp-ink-2);
+}
+
+.welcome-lead {
+    color: var(--gp-ink);
+}
+
+.feature-highlights li::before {
+    background: var(--gp-ink);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+}
+
+.form-label,
+.history-stat-label,
+.analytics-kpi-grid .history-stat-label,
+.progress-detail-label,
+.saved-split-day,
+.eyebrow,
+.module-tag {
+    color: var(--gp-ink-2);
+    font-size: var(--t-meta);
+    font-weight: 700;
+}
+
+.eyebrow,
+.module-tag {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: var(--t-radius-pill);
+}
+
+/* Collapse +/- Button */
+.collapse-toggle-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    font-weight: 700;
+}
+
+.collapse-toggle-btn:hover {
+    background: var(--gp-surface-3);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.alert-close {
+    color: var(--gp-ink-2);
+}
+
+.alert-close:hover {
+    color: #ffffff;
+    background: var(--gp-surface-3);
+}
+
+/* Strict Top-Right Pinning (Desktop & Mobile) */
+.history-title-row,
+.analytics-card-header,
+.saved-splits-top,
+.progress-checkin-header,
+.progress-plan-header,
+.history-day-header,
+.variation-category-header,
+.section-header.collapsible-row,
+.welcome-hero-header,
+.additional-measurements-top {
+    position: relative;
+    padding-right: 2.75rem !important;
+    border-bottom-color: var(--gp-line);
+}
+
+.history-title-row .collapse-toggle-btn,
+.analytics-card-header .collapse-toggle-btn,
+.saved-splits-top .collapse-toggle-btn,
+.progress-checkin-header .collapse-toggle-btn,
+.progress-plan-header .collapse-toggle-btn,
+.history-day-header .collapse-toggle-btn,
+.variation-category-header .collapse-toggle-btn,
+.section-header.collapsible-row .collapse-toggle-btn,
+.welcome-hero-header .collapse-toggle-btn,
+.additional-measurements-top .collapse-toggle-btn {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    z-index: 2;
+}
+
+/* Inner Sub-Cards & Equal-Length Alignment */
+.history-stats-grid,
+.analytics-kpi-grid,
+.diet-kpi-grid,
+.water-kpi-grid,
+.goal-tracker-grid,
+.measurement-deltas-strip {
+    gap: var(--t-gap);
+    align-items: stretch;
+}
+
+.history-stat-box,
+.analytics-kpi-grid .history-stat-box,
+.analytics-kpi-grid .history-stat-box:nth-child(even),
+.goal-tracker-tile,
+.progress-detail-chip,
+.saved-split-pill,
+.analytics-chart-panel,
+.diet-meal-card,
+.diet-meal-item-row,
+.history-entry-card,
+.consistency-card,
+.diet-import-panel,
+.additional-measurements-block,
+.water-log-chip,
+.history-set-pill,
+.plan-bmi-preview,
+.bmi-height-index-bar,
+.target-reached-panel {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    border-top: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+    box-shadow: none;
+    color: var(--gp-ink);
+}
+
+.diet-meal-item-row,
+.history-set-pill {
+    background: var(--gp-surface);
+}
+
+.diet-meal-card-head {
+    border-bottom-color: var(--gp-line);
+}
+
+.diet-import-panel {
+    border-style: dashed;
+    border-color: var(--gp-line-strong);
+}
+
+.diet-import-icon {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.history-stat-box,
+.analytics-kpi-grid .history-stat-box,
+.goal-tracker-tile,
+.progress-detail-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    height: 100%;
+    padding: var(--t-pad-box);
+}
+
+.history-stat-box:hover,
+.analytics-kpi-grid .history-stat-box:hover,
+.goal-tracker-tile:hover {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+}
+
+.history-stat-value,
+.analytics-kpi-grid .history-stat-value,
+.goal-tile-value,
+.progress-detail-value,
+.consistency-legend-pct {
+    font-size: var(--t-stat);
+    font-weight: 800;
+    color: var(--gp-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-detail-value {
+    font-size: 1rem;
+}
+
+.history-set-num {
+    color: var(--gp-ink-2);
+}
+
+.history-set-val {
+    color: var(--gp-ink);
+}
+
+/* Badges & Status Pills */
+.stat-delta-pill,
+.splits-counter,
+.day-status-pill,
+.suggestion-notif-pill,
+.food-macro-pill.is-kcal,
+.consistency-pct-badge.is-calories,
+.consistency-pct-badge.is-protein,
+.water-add-pill,
+.category-state-pill,
+.override-badge {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: var(--t-radius-pill);
+}
+
+.stat-delta-pill,
+.splits-counter,
+.day-status-pill {
+    margin-top: auto;
+}
+
+.stat-delta-pill.is-up,
+.stat-delta-pill.is-reached,
+.suggestion-done-pill,
+.suggestion-card-logged,
+.food-macro-pill.is-protein,
+.consistency-pct-badge.is-gym,
+.variation-logged-pill {
+    background: var(--gp-green-soft);
+    border: 1px solid var(--gp-green-line);
+    color: var(--gp-green);
+}
+
+.stat-delta-pill.is-down,
+.food-macro-pill.is-missing {
+    background: var(--gp-amber-soft);
+    border: 1px solid var(--gp-amber-line);
+    color: var(--gp-amber);
+}
+
+.food-macro-pill.is-muted {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line);
+    color: var(--gp-ink-2);
+}
+
+/* Interactive Card Grids — Uniform Calm Dark Surfaces */
+.roadmap-card,
+.roadmap-card.suggestion-var-card,
+.roadmap-card:nth-child(even),
+.variation-card,
+.day-card,
+.water-container-card,
+.food-card-wrap,
+.food-card-wrap:nth-child(even),
+.plan-goal-card,
+.plan-frequency-card,
+.monthly-pie-legend-row,
+.consistency-legend-row,
+.weekday-pill,
+.unit-pill {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+    color: var(--gp-ink);
+    box-shadow: none;
+    height: 100%;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.food-card-wrap.is-missing-data {
+    background: #231f16;
+    border-color: var(--gp-amber-line);
+}
+
+.roadmap-card-link:hover,
+.roadmap-card.suggestion-var-card:hover,
+.variation-category.is-enabled .variation-card:hover,
+.day-card:hover,
+.water-container-card:hover,
+.food-card-wrap:hover,
+.food-card-wrap:focus-within,
+.plan-goal-card:hover,
+.plan-frequency-card:hover,
+.monthly-pie-legend-row:hover,
+.monthly-pie-legend-row.is-hovered,
+.consistency-legend-row:hover,
+.consistency-legend-row.is-hovered {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+    box-shadow: none;
+}
+
+.plan-goal-card.is-selected,
+.plan-frequency-card.is-selected,
+.weekday-pill.is-selected,
+.day-card.is-saved,
+.saved-split-pill.is-today {
+    background: var(--gp-surface-3);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: none;
+}
+
+.plan-card-badge,
+.day-avatar {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.suggestion-card-cta,
+.roadmap-card p.suggestion-var-meta,
+.food-card-wrap .food-card-base,
+.water-container-sub,
+.consistency-legend-days {
+    color: var(--gp-ink-2);
+}
+
+.suggestion-set-chip {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink);
+}
+
+.suggestion-var-thumb,
+.variation-media {
+    background: #141414;
+    border: 1px solid var(--gp-line);
+    border-radius: 12px;
+}
+
+.water-container-media {
+    background: #141414;
+    border: 1px solid var(--gp-line);
+}
+
+.variation-media-placeholder {
+    background: var(--gp-surface-3);
+    color: var(--gp-ink-2);
+}
+
+.variation-placeholder-emoji {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+}
+
+/* Food Card Controls */
+.food-card-footer {
+    border-top-color: var(--gp-line);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.38rem;
+}
+
+.food-card-wrap .food-card-base {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.food-card-delete-btn {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink-2);
+    box-shadow: none;
+}
+
+.food-card-delete-btn:hover,
+.food-card-delete-btn:focus-visible {
+    background: var(--gp-danger);
+    border-color: var(--gp-danger);
+    color: #121212;
+}
+
+.food-card-edit-btn {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: 999px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.food-card-edit-btn:hover {
+    background: var(--gp-primary);
+    border-color: var(--gp-primary);
+    color: var(--gp-primary-ink);
+}
+
+.food-preview-chip {
+    background: var(--gp-surface);
+    border-color: var(--gp-line);
+}
+
+.food-preview-chip span {
+    color: var(--gp-ink-3);
+}
+
+.food-preview-chip strong {
+    color: var(--gp-ink);
+}
+
+.food-preset-btn {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: 999px;
+}
+
+.food-preset-btn:hover {
+    background: var(--gp-primary);
+    border-color: var(--gp-primary);
+    color: var(--gp-primary-ink);
+}
+
+/* Inputs, Selects, Date Pickers (GymPal Rounded Dark Pills) */
+.form-input,
+.date-picker-input,
+.unit-select-compact,
+.water-goal-input,
+.pie-year-input,
+.diet-search-input,
+.diet-file-picker,
+input[type="date"],
+input[type="month"] {
+    color-scheme: dark;
+    min-height: var(--t-ctl-h);
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line-strong);
+    border-radius: var(--t-radius-ctl);
+    color: var(--gp-ink);
+}
+
+.form-input::placeholder {
+    color: var(--gp-ink-3);
+}
+
+.form-input:focus,
+.date-picker-input:focus,
+.unit-select-compact:focus,
+.water-goal-input:focus,
+.pie-year-input:focus,
+.diet-search-input:focus {
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    outline: none;
+}
+
+.date-calendar-btn {
+    color: var(--gp-ink-2);
+    background: transparent;
+}
+
+.date-calendar-btn:hover {
+    color: #ffffff;
+    background: var(--gp-surface-3);
+}
+
+.input-unit {
+    color: var(--gp-ink-2);
+}
+
+/* Filter Bars, Switches & Category Tabs */
+.analytics-filter-bar,
+.pie-period-toolbar {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+}
+
+.chart-metric-switch {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    border-radius: 999px;
+    padding: 0.2rem;
+}
+
+.chart-pill-btn,
+.diet-category-tabs .chart-pill-btn,
+.view-tab-link {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink-2);
+    border-radius: 999px;
+}
+
+.chart-pill-btn.is-active,
+.diet-category-tabs .chart-pill-btn.is-active,
+.progress-view-tabs .view-tab-link.is-active,
+.view-tab-link.is-active {
+    background: var(--gp-primary);
+    border-color: var(--gp-primary);
+    color: var(--gp-primary-ink);
+    font-weight: 700;
+}
+
+.diet-veg-check {
+    background: var(--gp-green-soft);
+    border-color: var(--gp-green-line);
+    color: var(--gp-green);
+    border-radius: 999px;
+}
+
+.diet-missing-check {
+    background: var(--gp-amber-soft);
+    border-color: var(--gp-amber-line);
+    color: var(--gp-amber);
+    border-radius: 999px;
+}
+
+.legend-check {
+    color: var(--gp-ink-2);
+}
+
+/* Progress Bars & Charts */
+.goal-progress-track {
+    background: var(--gp-surface-3);
+    border-radius: 999px;
+    height: 8px;
+}
+
+.goal-progress-fill {
+    background: var(--gp-primary);
+    border-radius: 999px;
+}
+
+.diet-protein-fill {
+    background: var(--gp-green);
+}
+
+.water-progress-fill {
+    background: var(--gp-blue);
+}
+
+.chart-tooltip {
+    background: #222222;
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.pie-pct-pill {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+/* Tables */
+.bmi-table-wrap {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+}
+
+.bmi-table th,
+.analytics-variations-table thead th {
+    background: var(--gp-surface-2);
+    color: var(--gp-ink);
+    border-bottom: 1px solid var(--gp-line-strong);
+}
+
+.bmi-table td {
+    color: var(--gp-ink-2);
+    border-bottom: 1px solid var(--gp-line);
+}
+
+.analytics-var-row:hover {
+    background: var(--gp-surface-2);
+}
+
+.analytics-var-row.is-selected {
+    background: var(--gp-surface-3);
+    box-shadow: inset 3px 0 0 var(--gp-primary);
+}
+
+/* Notices, Alerts & Toasts */
+.alert {
+    background: var(--gp-surface-2);
+    border-color: var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.toast-popup.alert-success {
+    background: rgba(20, 32, 26, 0.96);
+    border-color: var(--gp-green-line);
+}
+
+.toast-popup.alert-info {
+    background: rgba(26, 26, 30, 0.96);
+    border-color: var(--gp-line-strong);
+}
+
+.toast-popup.alert-error,
+.toast-popup.alert-danger {
+    background: rgba(38, 22, 22, 0.96);
+    border-color: var(--gp-danger-line);
+}
+
+.rest-day-notice,
+.skipped-day-notice,
+.history-skipped-box {
+    background: var(--gp-surface-2);
+    border-color: var(--gp-line-strong);
+    color: var(--gp-ink-2);
+}
+
+/* Pagination */
+.history-pagination {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+    box-shadow: none;
+}
+
+.pagination-num {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink-2);
+    border-radius: 999px;
+}
+
+a.pagination-num:hover {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+    color: #ffffff;
+}
+
+.pagination-num.is-active {
+    background: var(--gp-primary);
+    border-color: var(--gp-primary);
+    color: var(--gp-primary-ink);
+}
+
+/* Modals */
+.split-modal-backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.split-modal-card,
+.bmi-modal-card,
+.photo-lightbox-card {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line-strong);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    color: var(--gp-ink);
+}
+
+/* Footer */
+.site-footer {
+    background: var(--gp-bg);
+    border-top: 1px solid var(--gp-line);
+    color: var(--gp-ink-3);
+}
+
+.footer-copy {
+    color: var(--gp-ink-2);
+}
+
+/* Top-Right Action Alignment in History & Meal Cards */
+.progress-history-card-top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.65rem;
+}
+
+.progress-history-card-top> :first-child {
+    min-width: 0;
+}
+
+.progress-history-card-top>.btn,
+.progress-history-card-top>a.btn {
+    justify-self: end;
+    align-self: start;
+    white-space: nowrap;
+}
+
+.history-entry-top,
+.diet-meal-item-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.6rem;
+}
+
+.history-entry-top> :first-child,
+.diet-meal-item-info {
+    min-width: 0;
+}
+
+.history-entry-top>form,
+.diet-meal-item-row>form {
+    justify-self: end;
+    align-self: start;
+}
+
+/* Equal Bottom Alignment */
+.roadmap-card,
+.roadmap-card.suggestion-var-card,
+.variation-card,
+.water-container-card,
+.food-card-wrap {
+    display: flex;
+    flex-direction: column;
+}
+
+.variation-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.variation-logged-pill,
+.water-add-pill,
+.suggestion-card-cta,
+.food-card-footer {
+    margin-top: auto;
+}
+
+.login-aside {
+    background: #141414;
+    border: 1px solid var(--gp-line-strong);
+    box-shadow: none;
+    padding: 1.5rem 1.5rem 1.5rem clamp(1.75rem, 3vw, 2.75rem);
+    gap: 1.35rem;
+    align-items: center;
+    grid-template-columns: minmax(220px, 1fr) minmax(240px, 340px);
+}
+
+.login-aside-content {
+    padding: 0.75rem 0.5rem 0.75rem 0;
+}
+
+.login-aside-bg {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0e0e10;
+    min-height: 360px;
+}
+
+.login-aside-bg::after {
+    background:
+        linear-gradient(90deg, rgba(14, 14, 16, 0.36) 0%, rgba(14, 14, 16, 0) 24%),
+        linear-gradient(180deg, rgba(14, 14, 16, 0) 76%, rgba(14, 14, 16, 0.68) 100%);
+}
+
+.gym-body-avatar {
+    object-fit: cover;
+    object-position: center 14%;
+}
+
+/* Custom Dark Scrollbars */
+.diet-foods-grid {
+    scrollbar-color: #3f3f46 #181818;
+}
+
+.diet-foods-grid::-webkit-scrollbar-track {
+    background: #181818;
+}
+
+.diet-foods-grid::-webkit-scrollbar-thumb {
+    background: #3f3f46;
+    border: 2px solid #181818;
+}
+
+.diet-foods-grid::-webkit-scrollbar-thumb:hover {
+    background: #71717a;
+}
+
+/* ==========================================================================
+   Mobile GymPal Experience (<= 860px / <= 640px)
+   ========================================================================== */
+@media (max-width: 860px) {
+    .app-sidebar {
+        padding: 0.36rem;
+        border-radius: 16px;
+        background: var(--gp-surface);
+        border: 1px solid var(--gp-line);
+    }
+
+    .app-sidebar .sidebar-link:not(.is-active) {
+        background: var(--gp-surface-2);
+        border: 1px solid var(--gp-line);
+        color: var(--gp-ink-2);
+        border-radius: 999px;
+    }
+
+    .app-sidebar .sidebar-link.is-active {
+        background: var(--gp-primary);
+        border-color: var(--gp-primary);
+        color: var(--gp-primary-ink);
+        border-radius: 999px;
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 640px) {
+    :root {
+        --t-h1: 1.28rem;
+        --t-h2: 1.04rem;
+        --t-h3: 0.86rem;
+        --t-body: 0.81rem;
+        --t-meta: 0.7rem;
+        --t-stat: 1.1rem;
+        --t-pad-card: 0.95rem;
+        --t-pad-box: 0.75rem;
+        --t-radius-card: 18px;
+        --t-radius-box: 14px;
+        --t-radius-ctl: 12px;
+        --t-ctl-h: 42px;
+        --t-gap: 0.6rem;
+    }
+
+    .container {
+        padding: 0 0.875rem;
+    }
+
+    .header-inner {
+        min-height: 58px;
+    }
+
+    .page-shell {
+        padding: 0.75rem 0 1.75rem;
+    }
+
+    .app-shell {
+        gap: 0.75rem;
+    }
+
+    .progress-history-card-top .history-day-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.35rem;
+        margin-left: 0;
+    }
+
+    .progress-history-card-top .history-day-actions .btn,
+    .progress-history-card-top>.btn {
+        min-height: 30px;
+        padding: 0.28rem 0.62rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+
+    .history-day-header {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+    }
+
+    .history-day-header .history-day-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.38rem;
+    }
+
+    .history-day-header .history-day-actions .btn {
+        min-height: 30px;
+        padding: 0.26rem 0.62rem;
+        font-size: 0.74rem;
+    }
+
+    /* Uniform card heights across 2-col mobile grids */
+    .history-stat-box,
+    .analytics-kpi-grid .history-stat-box,
+    .goal-tracker-tile {
+        min-height: 84px;
+    }
+
+    .variations-grid,
+    .water-containers-grid,
+    .diet-foods-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--t-gap);
+        align-items: stretch;
+    }
+
+    .diet-foods-grid {
+        grid-auto-rows: max-content;
+        align-content: start;
+        max-height: 62vh;
+    }
+
+    .variation-media {
+        aspect-ratio: 4 / 3;
+        flex-shrink: 0;
+    }
+
+    .variation-name {
+        min-height: 2.5em;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .food-card-wrap {
+        min-height: 162px;
+        height: 100%;
+    }
+
+    .water-container-card {
+        height: 100%;
+        padding: 0.75rem 0.55rem;
+        gap: 0.45rem;
+        justify-content: space-between;
+    }
+
+    .water-container-media {
+        max-width: 86px;
+        border-radius: 11px;
+    }
+
+    .roadmap-card.suggestion-var-card {
+        display: grid;
+        grid-template-columns: 80px minmax(0, 1fr);
+        column-gap: 0.72rem;
+        row-gap: 0.25rem;
+        padding: 0.75rem;
+        height: auto;
+    }
+
+    .suggestion-var-thumb {
+        width: 80px;
+        height: 80px;
+        border-radius: 11px;
+    }
+
+    /* Sleek side-by-side Mobile Login Banner */
+    .login-split {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-content: start;
+        gap: 0.95rem;
+        min-height: auto;
+    }
+
+    .login-aside {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 124px !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        min-height: 174px !important;
+        padding: 0.85rem 0.85rem 0.85rem 1.15rem !important;
+        border-radius: 18px !important;
+        overflow: hidden;
+    }
+
+    .login-aside-content {
+        padding: 0.25rem 0.1rem 0.25rem 0 !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .login-aside .eyebrow {
+        margin-bottom: 0.55rem;
+        font-size: 0.64rem;
+        padding: 0.2rem 0.56rem;
+    }
+
+    .login-aside-content h1,
+    .login-aside .aside-title {
+        font-size: 1.5rem !important;
+        line-height: 1.12;
+        margin: 0 0 0.3rem;
+    }
+
+    .login-aside-content .aside-copy {
+        font-size: 0.8rem !important;
+        line-height: 1.4;
+        max-width: 18ch;
+        margin: 0;
+    }
+
+    .login-aside-bg {
+        position: relative;
+        height: 146px !important;
+        min-height: 146px !important;
+        width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: #0e0e10;
+    }
+
+    .login-aside-bg::after {
+        background:
+            linear-gradient(90deg, rgba(14, 14, 16, 0.32) 0%, rgba(14, 14, 16, 0) 28%),
+            linear-gradient(180deg, rgba(14, 14, 16, 0) 74%, rgba(14, 14, 16, 0.62) 100%) !important;
+    }
+
+    .gym-body-avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 14% !important;
+    }
+
+    /* Native bottom sheets */
+    .split-modal-card,
+    .bmi-modal-card {
+        border-radius: 22px 22px 0 0;
+        padding: 1.25rem 0.95rem calc(1.1rem + env(safe-area-inset-bottom));
+        box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.72);
+    }
+
+    .split-modal-card::before,
+    .bmi-modal-card::before {
+        background: #3f3f46;
+    }
+
+    /* Single-line safe-area footer */
+    .site-footer {
+        padding: 0.72rem 0 calc(0.8rem + env(safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 380px) {
+    .login-aside {
+        grid-template-columns: minmax(0, 1fr) 108px !important;
+        min-height: 158px !important;
+        padding: 0.72rem 0.72rem 0.72rem 0.95rem !important;
+    }
+
+    .login-aside-bg {
+        height: 132px !important;
+        min-height: 132px !important;
+    }
+}
+
+@media (max-width: 340px) {
+
+    .diet-foods-grid,
+    .water-containers-grid,
+    .variations-grid,
+    .history-stats-grid,
+    .analytics-kpi-grid,
+    .diet-kpi-grid,
+    .water-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Complete Zero-White Audit Patch — Every Remaining Card, Row, Badge & Text
+   ========================================================================== */
+.food-card,
+.food-card-wrap .food-card,
+.food-card-wrap:nth-child(even) .food-card {
+    background: transparent;
+    border: none;
+    color: var(--gp-ink);
+    box-shadow: none;
+}
+
+.food-card:hover,
+.food-card:focus-visible,
+.food-card-wrap .food-card:hover,
+.food-card-wrap .food-card:focus-visible {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+}
+
+.food-diet-dot.is-veg {
+    color: var(--gp-green);
+}
+
+.food-diet-dot.is-nonveg {
+    color: var(--gp-danger);
+}
+
+.diet-import-skipped {
+    color: var(--gp-ink-2);
+}
+
+.diet-catalog-section .food-card-wrap {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+}
+
+.diet-catalog-section .food-card-wrap:hover,
+.diet-catalog-section .food-card-wrap:focus-within {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+}
+
+.diet-catalog-section .food-card-wrap.is-missing-data {
+    background: #231e14;
+    border-color: var(--gp-amber-line);
+}
+
+.water-controls-bar {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+    padding: 0.85rem;
+}
+
+.water-container-card,
+.water-container-form button.water-container-card {
+    color: var(--gp-ink);
+}
+
+.pie-date-row {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink);
+}
+
+.pie-date-row:hover {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line-strong);
+}
+
+.pie-date-text strong,
+.pie-legend-text strong {
+    color: var(--gp-ink);
+}
+
+.pie-date-text span,
+.pie-legend-text span {
+    color: var(--gp-ink-2);
+}
+
+.pie-date-link-hint {
+    color: var(--gp-blue);
+}
+
+.split-option-chip {
+    background: var(--gp-surface-2);
+    border-color: var(--gp-line);
+    color: var(--gp-ink-2);
+}
+
+.split-option-chip input:checked+.split-option-body {
+    background: var(--gp-surface-3);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+}
+
+.log-set-row,
+.log-weight-toggle-row {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink);
+}
+
+.log-weight-toggle-row span {
+    color: var(--gp-ink);
+}
+
+.variation-category,
+.variation-card {
+    color: var(--gp-ink);
+}
+
+.variation-category.is-disabled {
+    opacity: 0.52;
+}
+
+.bmi-summary-chip,
+.bmi-formula-box,
+.plan-subpicker,
+.progress-photo-tile,
+.progress-entry-note,
+.selected-photo-preview-item,
+.use-last-value-toggle {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink);
+}
+
+.bmi-summary-chip.is-healthy {
+    background: var(--gp-green-soft);
+    border-color: var(--gp-green-line);
+    color: var(--gp-green);
+}
+
+.bmi-formula-line code {
+    background: var(--gp-surface-3);
+    color: var(--gp-blue);
+    border: 1px solid var(--gp-line-strong);
+}
+
+.bmi-formula-example,
+.bmi-height-index-text,
+.bmi-index-cutoffs,
+.progress-entry-note p,
+.height-ftin-label,
+.use-last-value-toggle {
+    color: var(--gp-ink-2);
+}
+
+.bmi-eye-btn {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+    border-radius: 999px;
+}
+
+.bmi-eye-btn:hover {
+    background: #333338;
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+
+.bmi-row-underweight td:nth-child(2) strong,
+.bmi-tier-badge.is-you {
+    color: var(--gp-purple);
+}
+
+.bmi-row-normal td:nth-child(2) strong,
+.bmi-tier-badge.is-target {
+    color: var(--gp-green);
+}
+
+.height-ftin-readout,
+.plan-preview-hint,
+.plan-status-badge {
+    color: var(--gp-blue);
+}
+
+.plan-status-badge {
+    background: var(--gp-blue-soft);
+    border: 1px solid var(--gp-blue-line);
+}
+
+.photo-download-btn {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.photo-download-btn:hover,
+.photo-download-btn:focus-visible {
+    background: var(--gp-primary);
+    border-color: var(--gp-primary);
+    color: var(--gp-primary-ink);
+}
+
+.selected-photo-remove-btn {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-danger-line);
+    color: var(--gp-danger);
+    box-shadow: none;
+}
+
+.selected-photo-remove-btn:hover,
+.selected-photo-remove-btn:focus-visible {
+    background: var(--gp-danger);
+    border-color: var(--gp-danger);
+    color: #121212;
+}
+
+.milestone-badge {
+    background: var(--gp-amber-soft);
+    border: 1px solid var(--gp-amber-line);
+    color: var(--gp-amber);
+}
+
+.photo-upload-dropzone,
+.photo-upload-label,
+.diet-file-picker {
+    background: var(--gp-surface-2);
+    border: 1px dashed var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.diet-file-picker:hover,
+.diet-file-picker:focus-within {
+    background: var(--gp-surface-3);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.diet-file-label {
+    color: var(--gp-ink);
+}
+
+.password-toggle {
+    color: var(--gp-blue);
+    background: transparent;
+}
+
+.password-toggle:hover {
+    color: #93c5fd;
+}
+
+.dev-reset-box {
+    background: var(--gp-purple-soft);
+    border-color: var(--gp-purple-line);
+}
+
+.dev-reset-box p {
+    color: var(--gp-purple);
+}
+
+.auth-switch {
+    color: var(--gp-ink-2);
+}
+
+.field-errors {
+    color: var(--gp-danger);
+}
+
+.split-badge,
+.day-short {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+.goal-progress-labels,
+.pagination-btn.is-disabled,
+.pagination-ellipsis,
+.label-unit-badge,
+.label-optional-badge {
+    color: var(--gp-ink-2);
+}
+
+.label-unit-badge,
+.label-optional-badge {
+    background: var(--gp-surface-3);
+    border-color: var(--gp-line);
+}
+
+.water-analytics-strip .progress-detail-chip,
+.monthly-pie-summary-strip .progress-detail-chip,
+.consistency-summary-strip .progress-detail-chip {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+}
+
+.variation-image,
+.suggestion-var-image,
+.water-container-img {
+    border-radius: 10px;
+}
+
+.day-card,
+.food-card,
+.variation-card,
+.water-container-card {
+    color: var(--gp-ink);
+}
+
+/* ==========================================================================
+   Specificity Leak Fixes, Black Fade Surfaces, Select Dropdowns,
+   Progress Cleanup & Unified History Filter Bar (v3)
+   ========================================================================== */
+
+/* Header cards explicit dark override */
+.analytics-header-card,
+.water-header-card,
+.diet-header-card,
+.consistency-section-card {
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-line);
+    color: var(--gp-ink);
+}
+
+/* Water container cards — fix alternating white :nth-child(even) & seamless black fade */
+.water-container-card,
+.water-container-form .water-container-card,
+.water-container-form:nth-child(odd) .water-container-card,
+.water-container-form:nth-child(even) .water-container-card {
+    background: linear-gradient(180deg, #1d1d21 0%, #141416 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--gp-ink);
+    box-shadow: none;
+}
+
+.water-container-card:hover,
+.water-container-card:focus-visible,
+.water-container-form:nth-child(even) .water-container-card:hover,
+.water-container-form:nth-child(even) .water-container-card:focus-visible {
+    background: linear-gradient(180deg, #25252a 0%, #1a1a1d 100%);
+    border-color: rgba(96, 165, 250, 0.42);
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    outline: none;
+}
+
+.water-container-media {
+    background: linear-gradient(180deg, #202024 0%, #141416 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Workout variations — fix bright white .variation-category.is-enabled & black fade */
+.variation-category,
+.variation-category.is-enabled,
+.variation-category.is-disabled {
+    background: linear-gradient(180deg, #1a1a1e 0%, #121214 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--gp-ink);
+}
+
+.variation-category.is-enabled {
+    border-color: rgba(96, 165, 250, 0.28);
+    box-shadow: inset 0 1px 0 rgba(96, 165, 250, 0.08);
+}
+
+.variation-category.is-enabled .variation-category-title {
+    color: var(--gp-ink);
+}
+
+.variation-category.is-enabled .category-state-pill {
+    background: var(--gp-blue-soft);
+    border: 1px solid var(--gp-blue-line);
+    color: var(--gp-blue);
+}
+
+.variation-category .variation-card,
+.variation-category.is-enabled .variation-card {
+    background: linear-gradient(180deg, #1c1c20 0%, #141416 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--gp-ink);
+}
+
+.variation-category.is-enabled .variation-card:hover,
+.variation-category.is-enabled .variation-card:focus-visible {
+    background: linear-gradient(180deg, #242429 0%, #18181b 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    outline: none;
+}
+
+.variation-media,
+.variation-category.is-enabled .variation-media {
+    background: linear-gradient(180deg, #17171a 0%, #111113 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.variation-category.is-enabled .variation-placeholder-emoji {
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink);
+}
+
+/* Food card even/odd parity guarantee */
+.food-card-wrap:nth-child(even) {
+    background: var(--gp-surface-2);
+    border-color: var(--gp-line);
+}
+
+/* Progress Tracking photo panels — fix leftover light blue-white rgba(238,243,255,0.62) */
+.photo-upload-panel {
+    background: linear-gradient(180deg, #1c1c20 0%, #151518 100%);
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    border-radius: var(--t-radius-box);
+    padding: 1rem;
+    color: var(--gp-ink);
+}
+
+.loaded-date-photos-box {
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    border-radius: var(--t-radius-box);
+    padding: 1rem;
+    color: var(--gp-ink);
+}
+
+/* Dark dropdowns & focused inputs — fix white-on-white category/period selects */
+select,
+select.form-input,
+select.unit-select-compact {
+    color-scheme: dark;
+    background-color: var(--gp-surface-2);
+    color: var(--gp-ink);
+}
+
+select option,
+select optgroup {
+    background-color: #1b1b1f;
+    color: #f4f4f5;
+}
+
+.form-input:focus,
+select.form-input:focus,
+.date-picker-input:focus,
+.unit-select-compact:focus,
+.water-goal-input:focus,
+.pie-year-input:focus,
+.diet-search-input:focus {
+    background: var(--gp-surface-3);
+    background-color: var(--gp-surface-3);
+    color: var(--gp-ink);
+    border-color: rgba(255, 255, 255, 0.52);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    outline: none;
+}
+
+.date-calendar-btn:focus-visible {
+    background: var(--gp-surface-3);
+    color: #ffffff;
+    outline: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Inline non-toast alerts */
+.alert-success {
+    background: rgba(20, 34, 28, 0.96);
+    border-color: var(--gp-green-line);
+    color: var(--gp-green);
+}
+
+.alert-info {
+    background: rgba(24, 28, 38, 0.96);
+    border-color: var(--gp-blue-line);
+    color: var(--gp-blue);
+}
+
+.alert-error,
+.alert-danger {
+    background: rgba(40, 22, 22, 0.96);
+    border-color: var(--gp-danger-line);
+    color: var(--gp-danger);
+}
+
+@media (max-width: 860px) {
+    .app-sidebar .sidebar-link {
+        background: var(--gp-surface-2);
+        border-color: var(--gp-line);
+        color: var(--gp-ink-2);
+    }
+
+    .app-sidebar .sidebar-link.is-active {
+        background: var(--gp-primary);
+        border-color: var(--gp-primary);
+        color: var(--gp-primary-ink);
+    }
+}
+
+/* ==========================================================================
+   Clean Progress Tracking Refinements
+   ========================================================================== */
+.progress-plan-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--gp-line);
+}
+
+.progress-date-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.78rem 0.95rem;
+    border-radius: var(--t-radius-box);
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+    margin-bottom: 1rem;
+}
+
+.progress-date-bar-field {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.progress-date-bar-field .form-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.progress-date-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: var(--gp-surface-3);
+    border: 1px solid var(--gp-line-strong);
+    color: var(--gp-ink-2);
+}
+
+.progress-date-status-pill.is-editing {
+    background: var(--gp-blue-soft);
+    border-color: var(--gp-blue-line);
+    color: var(--gp-blue);
+}
+
+.progress-checkin-card .progress-entry-form {
+    display: grid;
+    gap: 0.95rem;
+}
+
+.progress-clean-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.progress-clean-unit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.8rem;
+}
+
+.progress-history-stats-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.progress-checkin-header {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--gp-line);
+    margin-bottom: 1rem;
+}
+
+.photo-upload-header-clean {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+    .progress-clean-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-history-stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .progress-date-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .progress-date-bar-field {
+        width: 100%;
+    }
+
+    .progress-date-bar-field .date-picker-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .progress-plan-actions-bar .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+/* ==========================================================================
+   Unified History Filter Bar & PDF Export Button (All 4 History Pages)
+   ========================================================================== */
+.unified-history-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    padding: 0.85rem;
+    margin-top: 0.9rem;
+    border-radius: var(--t-radius-box);
+    background: var(--gp-surface-2);
+    border: 1px solid var(--gp-line);
+}
+
+.uhf-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.68rem;
+    align-items: end;
+}
+
+.uhf-fields .form-group {
+    margin: 0;
+    min-width: 0;
+}
+
+.uhf-fields .form-input,
+.uhf-fields select.form-input {
+    width: 100%;
+    min-width: 0;
+}
+
+.uhf-dynamic-group[hidden] {
+    display: none !important;
+}
+
+.uhf-bottom-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.uhf-active-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.68rem;
+    border-radius: 999px;
+    background: var(--gp-blue-soft);
+    border: 1px solid var(--gp-blue-line);
+    color: var(--gp-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.uhf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.btn-export-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    background: var(--gp-primary);
+    border: 1px solid var(--gp-primary);
+    color: var(--gp-primary-ink);
+    white-space: nowrap;
+}
+
+.btn-export-pdf:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+}
+
+@media (max-width: 640px) {
+    .uhf-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .uhf-fields .uhf-span-2 {
+        grid-column: 1 / -1;
+    }
+
+    .uhf-bottom-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .uhf-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .uhf-actions .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | GymBook{% endblock %}
+
+{% block content %}
+<section class="auth-center">
+    <div class="auth-card">
+        <div class="card-header">
+            <h2>Create Account</h2>
+            <p class="card-subtitle">Set up your credentials to begin.</p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:register' %}" class="auth-form" novalidate data-auth-form>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" role="alert">
+                    <div>
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="field-errors">
+                        {% for error in form.username.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <ul class="field-errors">
+                        {% for error in form.email.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                <div class="password-field">
+                    {{ form.password1 }}
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-toggle-password="{{ form.password1.id_for_label }}"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >
+                        Show
+                    </button>
+                </div>
+                <p class="field-hint">Use at least 8 characters and avoid common passwords.</p>
+                {% if form.password1.errors %}
+                    <ul class="field-errors">
+                        {% for error in form.password1.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                <div class="password-field">
+                    {{ form.password2 }}
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-toggle-password="{{ form.password2.id_for_label }}"
+                        aria-label="Show password confirmation"
+                        aria-pressed="false"
+                    >
+                        Show
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                    <ul class="field-errors">
+                        {% for error in form.password2.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" data-submit-label="Creating account...">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Already registered?
+            <a href="{% url 'accounts:login' %}">Sign in instead</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

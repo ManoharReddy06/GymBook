@@ -1,0 +1,11 @@
+<div class="split-options-grid">
+    {% for option in split_options %}
+        <label class="split-option-chip">
+            <input type="checkbox" name="splits" value="{{ option.key }}" {{ checkbox_attr }}>
+            <span class="split-option-body">
+                <span class="split-emoji" aria-hidden="true">{{ option.emoji }}</span>
+                <span class="split-label">{{ option.label }}</span>
+            </span>
+        </label>
+    {% endfor %}
+</div>

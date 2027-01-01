@@ -1,0 +1,85 @@
+<form method="get" action="{{ form_action }}" class="unified-history-filter" data-history-filter-form>
+    {% if extra_hidden_date %}
+        <input type="hidden" name="date" value="{{ extra_hidden_date }}">
+    {% endif %}
+    {% if extra_hidden_view %}
+        <input type="hidden" name="view" value="{{ extra_hidden_view }}">
+    {% endif %}
+
+    <div class="uhf-fields">
+        {% if show_category_filter %}
+        <div class="form-group uhf-span-2">
+            <label for="{{ filter_id_prefix }}-category" class="form-label">Workout Category</label>
+            <select id="{{ filter_id_prefix }}-category" name="category" class="form-input">
+                <option value="">All Categories</option>
+                {% for cat in filter_categories %}
+                <option value="{{ cat.key }}" {% if active_category == cat.key %}selected{% endif %}>
+                    {{ cat.emoji }} {{ cat.label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div class="form-group uhf-span-2">
+            <label for="{{ filter_id_prefix }}-period" class="form-label">Filter Period</label>
+            <select id="{{ filter_id_prefix }}-period" name="period" class="form-input" data-uhf-period>
+                {% for key, label in date_filter.period_choices %}
+                <option value="{{ key }}" {% if date_filter.period == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group uhf-dynamic-group uhf-span-2" data-uhf-group="month" {% if date_filter.period != 'month' %}hidden{% endif %}>
+            <label for="{{ filter_id_prefix }}-month" class="form-label">Select Month</label>
+            <input type="month" id="{{ filter_id_prefix }}-month" name="month" class="form-input" value="{{ date_filter.month_value }}">
+        </div>
+
+        <div class="form-group uhf-dynamic-group uhf-span-2" data-uhf-group="year" {% if date_filter.period != 'year' %}hidden{% endif %}>
+            <label for="{{ filter_id_prefix }}-year" class="form-label">Select Year</label>
+            <select id="{{ filter_id_prefix }}-year" name="year" class="form-input">
+                {% for y in date_filter.year_options %}
+                <option value="{{ y }}" {% if date_filter.year_value == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group uhf-dynamic-group" data-uhf-group="range" {% if date_filter.period != 'range' %}hidden{% endif %}>
+            <label for="{{ filter_id_prefix }}-from" class="form-label">From Date</label>
+            <input type="date" id="{{ filter_id_prefix }}-from" name="date_from" class="form-input date-picker-input" value="{{ date_filter.date_from_iso }}">
+        </div>
+
+        <div class="form-group uhf-dynamic-group" data-uhf-group="range" {% if date_filter.period != 'range' %}hidden{% endif %}>
+            <label for="{{ filter_id_prefix }}-to" class="form-label">To Date</label>
+            <input type="date" id="{{ filter_id_prefix }}-to" name="date_to" class="form-input date-picker-input" value="{{ date_filter.date_to_iso }}">
+        </div>
+
+        <div class="form-group uhf-dynamic-group uhf-span-2" data-uhf-group="single" {% if date_filter.period != 'single' %}hidden{% endif %}>
+            <label for="{{ filter_id_prefix }}-single" class="form-label">Specific Date</label>
+            <input type="date" id="{{ filter_id_prefix }}-single" name="{{ date_filter.single_date_param }}" class="form-input date-picker-input" value="{{ date_filter.single_date_iso }}">
+        </div>
+    </div>
+
+    <div class="uhf-bottom-row">
+        {% if date_filter.has_filter or active_category %}
+        <span class="uhf-active-badge">
+            Showing: {% if active_category_label %}{{ active_category_label }} &bull; {% endif %}{{ date_filter.label }}
+        </span>
+        {% endif %}
+
+        <div class="uhf-actions">
+            <button type="submit" class="btn btn-secondary btn-sm">Apply Filters</button>
+            {% if date_filter.has_filter or active_category %}
+            <a href="{{ clear_url }}" class="btn btn-ghost btn-sm">Clear</a>
+            {% endif %}
+            <a href="{{ export_pdf_url }}" class="btn btn-primary btn-sm btn-export-pdf">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Export PDF</span>
+            </a>
+        </div>
+    </div>
+</form>

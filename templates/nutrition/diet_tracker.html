@@ -1,0 +1,623 @@
+{% extends "base.html" %}
+
+{% block title %}Diet &amp; Calories Tracker | GymBook{% endblock %}
+
+{% block content %}
+<div class="page-note" data-dismissible-note="diet_tracker_{{ user.id }}">
+    <p class="page-note-text">
+        Tap any food card below to log how much you ate and choose your meal time (Early Morning, Pre-Workout, Breakfast, Lunch, Evening Snack, Dinner, etc.).
+        Use <strong>Edit</strong> or <strong>&times;</strong> on any card to customize your library, or upload a diet image/PDF to import new items automatically.
+    </p>
+    <button type="button" class="alert-close" data-dismiss-note aria-label="Close diet tracker note">&times;</button>
+</div>
+
+<section class="history-header-card diet-header-card" data-collapsible aria-labelledby="diet-heading">
+    <div class="history-title-row">
+        <div>
+            <span class="eyebrow">Indian Gym Nutrition</span>
+            <h1 id="diet-heading" class="saved-splits-title">Diet &amp; Calories Tracker</h1>
+            <p class="saved-splits-subtitle">
+                Tracking nutrition for <strong>{{ selected_date_display }}</strong>{% if is_today %} (Today){% endif %}.
+            </p>
+        </div>
+
+        <div class="collapsible-header-controls">
+            <a href="{% url 'analytics:dashboard' %}#nutrition-analytics-heading" class="btn btn-secondary btn-sm">Diet Analytics</a>
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        <div class="history-stats-grid diet-kpi-grid">
+            <div class="history-stat-box">
+                <span class="history-stat-label">Calories</span>
+                <strong class="history-stat-value">{{ total_kcal_display }} kcal</strong>
+                <span class="stat-delta-pill {% if cal_reached %}is-reached{% endif %}">
+                    {% if cal_reached %}Goal reached ({{ cal_goal }} kcal){% else %}{{ cal_remaining_display }} kcal left{% endif %}
+                </span>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Protein</span>
+                <strong class="history-stat-value">{{ total_protein_display }} g</strong>
+                <span class="stat-delta-pill {% if prot_reached %}is-reached{% endif %}">
+                    {% if prot_reached %}Goal reached ({{ prot_goal }} g){% else %}{{ prot_remaining_display }} g left{% endif %}
+                </span>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Carbs</span>
+                <strong class="history-stat-value">{{ total_carbs_display }} g</strong>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Healthy Fats</span>
+                <strong class="history-stat-value">{{ total_fat_display }} g</strong>
+            </div>
+        </div>
+
+        <div class="diet-progress-bars">
+            <div class="goal-progress-wrap">
+                <div class="goal-progress-labels">
+                    <span>Calories ({{ total_kcal_display }} / {{ cal_goal }} kcal)</span>
+                    <span>{{ cal_pct }}%</span>
+                </div>
+                <div class="goal-progress-track">
+                    <div class="goal-progress-fill" style="width: {{ cal_pct }}%;"></div>
+                </div>
+            </div>
+
+            <div class="goal-progress-wrap">
+                <div class="goal-progress-labels">
+                    <span>Protein ({{ total_protein_display }} / {{ prot_goal }} g)</span>
+                    <span>{{ prot_pct }}%</span>
+                </div>
+                <div class="goal-progress-track">
+                    <div class="goal-progress-fill diet-protein-fill" style="width: {{ prot_pct }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="water-controls-bar">
+            <form method="get" action="{% url 'nutrition:tracker' %}" class="history-date-inline-form inline-date-form">
+                <label for="diet-date-input" class="form-label">Select Date</label>
+                <div class="date-input-control">
+                    <input type="date" id="diet-date-input" name="date" class="form-input date-picker-input has-calendar-btn" value="{{ selected_date_iso }}">
+                    <button type="button" class="date-calendar-btn" data-open-date-picker="diet-date-input" aria-label="Open calendar to select date" title="Open calendar">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </button>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Load Date</button>
+            </form>
+
+            <form method="post" action="{% url 'nutrition:tracker' %}" class="history-date-inline-form inline-diet-goals-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_goals">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <div class="inline-goal-field">
+                    <label for="diet-cal-goal" class="form-label">Kcal</label>
+                    <input type="number" id="diet-cal-goal" name="daily_calories_goal" min="800" max="10000" step="1" inputmode="numeric" class="form-input water-goal-input" value="{{ cal_goal }}">
+                </div>
+                <div class="inline-goal-field">
+                    <label for="diet-prot-goal" class="form-label">Protein (g)</label>
+                    <input type="number" id="diet-prot-goal" name="daily_protein_goal_g" min="20" max="500" step="1" inputmode="numeric" class="form-input water-goal-input" value="{{ prot_goal }}">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save Goals</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="analytics-card diet-catalog-section" data-collapsible aria-labelledby="food-catalog-heading">
+    <div class="analytics-card-header">
+        <div>
+            <h2 id="food-catalog-heading" class="saved-splits-title">Indian Gym Food Library ({{ total_foods_count }} Items)</h2>
+            <p class="saved-splits-subtitle">Click a card to log it, use Edit to update details, or click &times; to remove it from your library.</p>
+        </div>
+        <div class="collapsible-header-controls">
+            {% if hidden_defaults_count %}
+            <form method="post" action="{% url 'nutrition:tracker' %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="restore_hidden_defaults">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <button type="submit" class="btn btn-ghost btn-sm">Restore Deleted ({{ hidden_defaults_count }})</button>
+            </form>
+            {% endif %}
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        <div class="diet-import-panel">
+            <div class="diet-import-copy">
+                <div class="diet-import-title-row">
+                    <span class="diet-import-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                            <polyline points="9 15 12 12 15 15"></polyline>
+                        </svg>
+                    </span>
+                    <strong>Upload Diet Chart (Image or PDF)</strong>
+                </div>
+                <p class="card-subtitle">
+                    Upload PNG, JPG, WEBP, or PDF diet sheets. Reads text automatically (e.g., <em>sprouts 50g 2.5p</em>), leaves missing calories/protein blank for you to fill later via Edit, and skips duplicates already in your library.
+                </p>
+            </div>
+            <form method="post" action="{% url 'nutrition:tracker' %}" enctype="multipart/form-data" class="diet-import-form" data-auth-form>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="import_foods_file">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <label class="diet-file-picker">
+                    <input type="file" name="diet_file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.pdf,image/*,application/pdf" required data-diet-file-input>
+                    <span class="diet-file-label" data-diet-file-label>Choose PNG, JPG or PDF</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm" data-submit-label="Reading file...">Read &amp; Add Items</button>
+            </form>
+        </div>
+
+        {% if import_summary %}
+        <div class="diet-import-summary" data-import-summary>
+            <div class="diet-import-summary-head">
+                <div>
+                    <strong>Import Results: {{ import_summary.filename }}</strong>
+                    <span class="diet-import-counts">
+                        <span class="food-macro-pill is-protein">{{ import_summary.added_count }} added</span>
+                        <span class="food-macro-pill is-muted">{{ import_summary.skipped_count }} skipped</span>
+                        {% if import_summary.needs_data_count %}
+                        <span class="food-macro-pill is-missing">{{ import_summary.needs_data_count }} need details</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <button type="button" class="alert-close" data-dismiss-import-summary aria-label="Close import summary">&times;</button>
+            </div>
+            {% if import_summary.added %}
+            <p class="diet-import-line">
+                <strong>Added:</strong>
+                {% for item in import_summary.added %}{{ item.name }}{% if item.needs_nutrition %} (edit needed){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </p>
+            {% endif %}
+            {% if import_summary.skipped %}
+            <p class="diet-import-line diet-import-skipped">
+                <strong>Skipped existing:</strong>
+                {% for item in import_summary.skipped %}{{ item.name }} (&rarr; {{ item.matched }}){% if not forloop.last %}, {% endif %}{% endfor %}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="diet-filter-toolbar">
+            <input type="search" id="food-search-input" class="form-input diet-search-input" placeholder="Search food (e.g. oats, chicken, paneer, banana, kheera, chana)..." data-food-search>
+            <label class="legend-check diet-veg-check">
+                <input type="checkbox" data-food-veg-only>
+                <span>Veg Only</span>
+            </label>
+            {% if needs_nutrition_count %}
+            <label class="legend-check diet-missing-check">
+                <input type="checkbox" data-food-needs-data>
+                <span>Needs Details ({{ needs_nutrition_count }})</span>
+            </label>
+            {% endif %}
+        </div>
+
+        <div class="diet-category-tabs" role="tablist" aria-label="Food categories">
+            <button type="button" class="chart-pill-btn is-active" data-food-cat-tab="all">All Foods</button>
+            {% for cat in food_categories %}
+            <button type="button" class="chart-pill-btn" data-food-cat-tab="{{ cat.key }}">{{ cat.emoji }} {{ cat.label }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="diet-foods-grid" data-food-grid>
+            {% for food in catalog_foods %}
+            <div class="food-card-wrap {% if food.needs_nutrition %}is-missing-data{% endif %}" data-food-item-wrap data-category="{{ food.category }}" data-is-veg="{% if food.is_veg %}1{% else %}0{% endif %}" data-needs-data="{% if food.needs_nutrition %}1{% else %}0{% endif %}" data-search="{{ food.search_text }}">
+                <form method="post" action="{% url 'nutrition:tracker' %}" class="food-card-delete-form" data-delete-food-form data-food-name="{{ food.name }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_food">
+                    <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                    <input type="hidden" name="food_key" value="{{ food.key }}">
+                    <button type="submit" class="food-card-delete-btn" aria-label="Delete {{ food.name }}" title="Delete {{ food.name }}">&times;</button>
+                </form>
+
+                <button
+                    type="button"
+                    class="food-card"
+                    {% if food.kcal is None %}
+                    data-open-food-edit-modal
+                    {% else %}
+                    data-open-food-modal
+                    {% endif %}
+                    data-food-key="{{ food.key }}"
+                    data-food-name="{{ food.name }}"
+                    data-food-category="{{ food.category }}"
+                    data-food-emoji="{{ food.emoji }}"
+                    data-food-unit="{{ food.unit }}"
+                    data-food-unit-short="{{ food.unit_short }}"
+                    data-food-unit-full="{{ food.unit_full }}"
+                    data-food-countable="{% if food.is_countable %}1{% else %}0{% endif %}"
+                    data-food-base-qty="{{ food.base_qty }}"
+                    data-food-default-qty="{{ food.default_qty }}"
+                    data-food-kcal="{{ food.kcal_clean }}"
+                    data-food-protein="{{ food.protein_clean }}"
+                    data-food-carbs="{{ food.carbs_clean }}"
+                    data-food-fat="{{ food.fat_clean }}"
+                    data-food-is-veg="{% if food.is_veg %}1{% else %}0{% endif %}"
+                    data-food-note="{{ food.note }}"
+                >
+                    <div class="food-card-top">
+                        <span class="food-card-emoji" aria-hidden="true">{{ food.emoji }}</span>
+                        <span class="food-diet-dot {% if food.is_veg %}is-veg{% else %}is-nonveg{% endif %}" title="{% if food.is_veg %}Vegetarian{% else %}Non-Vegetarian{% endif %}"></span>
+                    </div>
+                    <h3 class="food-card-name">{{ food.name }}</h3>
+                    <p class="food-card-note">{{ food.note }}</p>
+                    <div class="food-card-macros">
+                        {% if food.kcal_clean %}
+                        <span class="food-macro-pill is-kcal">{{ food.kcal_clean }} kcal</span>
+                        {% else %}
+                        <span class="food-macro-pill is-missing">kcal needed</span>
+                        {% endif %}
+                        {% if food.protein_clean %}
+                        <span class="food-macro-pill is-protein">{{ food.protein_clean }}g P</span>
+                        {% else %}
+                        <span class="food-macro-pill is-missing">protein needed</span>
+                        {% endif %}
+                    </div>
+                </button>
+
+                <div class="food-card-footer">
+                    <span class="food-card-base">{% if food.kcal is None %}{{ food.base_label }} &bull; Tap to fill{% else %}{{ food.base_label }}{% endif %}</span>
+                    <button
+                        type="button"
+                        class="food-card-edit-btn"
+                        data-open-food-edit-modal
+                        data-food-key="{{ food.key }}"
+                        data-food-name="{{ food.name }}"
+                        data-food-category="{{ food.category }}"
+                        data-food-unit="{{ food.unit }}"
+                        data-food-base-qty="{{ food.base_qty }}"
+                        data-food-kcal="{{ food.kcal_clean }}"
+                        data-food-protein="{{ food.protein_clean }}"
+                        data-food-carbs="{{ food.carbs_clean }}"
+                        data-food-fat="{{ food.fat_clean }}"
+                        data-food-is-veg="{% if food.is_veg %}1{% else %}0{% endif %}"
+                        data-food-note="{{ food.note }}"
+                        aria-label="Edit {{ food.name }}"
+                    >
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                        <span>Edit</span>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <p class="chart-empty-state" data-food-empty-msg hidden>No matching foods found. Try another search or add it under Custom Food below.</p>
+
+        <div class="additional-measurements-block is-collapsed" data-collapsible>
+            <div class="additional-measurements-top">
+                <div>
+                    <h3 class="additional-measurements-title">Additional Option: Add Your Own Custom Food / Brand</h3>
+                    <p class="card-subtitle">Save exact nutrition from any food packet (or leave calories/protein blank to fill later).</p>
+                </div>
+                <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="false" aria-label="Expand section" title="Expand">+</button>
+            </div>
+            <div class="collapsible-body" data-collapse-body hidden>
+                <form method="post" action="{% url 'nutrition:tracker' %}" class="custom-food-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_custom_food">
+                    <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                    <div class="form-row-two">
+                        <div class="form-group">
+                            <label for="custom-food-name" class="form-label">Food Name</label>
+                            <input type="text" id="custom-food-name" name="custom_name" maxlength="80" class="form-input" placeholder="e.g. Pintola Protein Oats" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-food-category" class="form-label">Category</label>
+                            <select id="custom-food-category" name="custom_category" class="form-input">
+                                {% for cat in food_categories %}
+                                <option value="{{ cat.key }}">{{ cat.emoji }} {{ cat.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="diet-custom-macros-grid">
+                        <div class="form-group">
+                            <label for="custom-food-unit" class="form-label">Unit</label>
+                            <select id="custom-food-unit" name="custom_unit" class="form-input">
+                                {% for u_key, u_label in unit_options %}
+                                <option value="{{ u_key }}">{{ u_label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-food-base" class="form-label">Per Qty</label>
+                            <input type="number" id="custom-food-base" name="custom_base_qty" step="any" min="0.01" max="5000" inputmode="decimal" value="100" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-food-kcal" class="form-label">Calories</label>
+                            <input type="number" id="custom-food-kcal" name="custom_kcal" step="any" min="0" max="5000" inputmode="decimal" class="form-input" placeholder="optional">
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-food-prot" class="form-label">Protein (g)</label>
+                            <input type="number" id="custom-food-prot" name="custom_protein" step="any" min="0" max="500" inputmode="decimal" class="form-input" placeholder="optional">
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-food-carbs" class="form-label">Carbs (g)</label>
+                            <input type="number" id="custom-food-carbs" name="custom_carbs" step="any" min="0" max="500" inputmode="decimal" class="form-input" placeholder="optional">
+                        </div>
+                        <div class="form-group">
+                            <label for="custom-food-fat" class="form-label">Fat (g)</label>
+                            <input type="number" id="custom-food-fat" name="custom_fat" step="any" min="0" max="500" inputmode="decimal" class="form-input" placeholder="optional">
+                        </div>
+                    </div>
+                    <div class="water-controls-bar">
+                        <label class="legend-check">
+                            <input type="checkbox" name="custom_is_veg" value="1" checked>
+                            <span>Vegetarian Food</span>
+                        </label>
+                        <button type="submit" class="btn btn-primary btn-sm">Save Custom Food Card</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="analytics-card diet-meals-section" data-collapsible aria-labelledby="today-meals-heading">
+    <div class="analytics-card-header">
+        <div>
+            <h2 id="today-meals-heading" class="saved-splits-title">Meals for {{ selected_date_display }}</h2>
+            <p class="saved-splits-subtitle">
+                <strong>{{ total_kcal_display }} kcal</strong> &bull; <strong>{{ total_protein_display }} g protein</strong> across {{ day_items_count }} food item{% if day_items_count != 1 %}s{% endif %}.
+            </p>
+        </div>
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        {% if meal_groups %}
+        <div class="diet-meal-groups">
+            {% for group in meal_groups %}
+            <article class="diet-meal-card">
+                <div class="diet-meal-card-head">
+                    <h3>{{ group.emoji }} {{ group.label }}</h3>
+                    <div class="progress-card-badges">
+                        <span class="food-macro-pill is-kcal">{{ group.total_kcal }} kcal</span>
+                        <span class="food-macro-pill is-protein">{{ group.total_protein }} g protein</span>
+                    </div>
+                </div>
+                <div class="diet-meal-items">
+                    {% for item in group.items %}
+                    <div class="diet-meal-item-row">
+                        <div class="diet-meal-item-info">
+                            <strong>{{ item.food_name }}</strong>
+                            <span>{{ item.quantity_display }} &bull; {{ item.calories }} kcal &bull; {{ item.protein_g }}g P &bull; {{ item.carbs_g }}g C &bull; {{ item.fat_g }}g F</span>
+                        </div>
+                        <form method="post" action="{% url 'nutrition:tracker' %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_log">
+                            <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                            <input type="hidden" name="log_id" value="{{ item.id }}">
+                            <button type="submit" class="alert-close" aria-label="Remove {{ item.food_name }}">&times;</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="chart-empty-state">
+            No meals logged for {{ selected_date_display }} yet. Tap any food card above to add your first meal!
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section id="diet-history" class="progress-history-section" data-collapsible aria-labelledby="diet-history-heading">
+    <div class="history-header-card">
+        <div class="history-title-row">
+            <div>
+                <h2 id="diet-history-heading" class="saved-splits-title">Daily Calories &amp; Protein History</h2>
+                <p class="saved-splits-subtitle">Past daily diet totals (5 days per page).</p>
+            </div>
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+        {% url 'nutrition:tracker' as diet_url %}
+        {% include "_history_filter_bar.html" with form_action=diet_url filter_id_prefix="diet-history" extra_hidden_date=selected_date_iso date_filter=date_filter clear_url=clear_url export_pdf_url=export_pdf_url %}
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        {% if history_days %}
+        <div class="progress-history-list">
+            {% for day in history_days %}
+            <article class="progress-history-card">
+                <div class="progress-history-card-top">
+                    <div>
+                        <h3 class="history-day-title">{{ day.formatted_date }}</h3>
+                        <div class="progress-card-badges">
+                            <span class="splits-counter">{{ day.kcal_display }} kcal</span>
+                            <span class="stat-delta-pill {% if day.met_protein %}is-reached{% endif %}">{{ day.protein_display }} g protein</span>
+                            <span class="day-status-pill">{{ day.meals_count }} meal{% if day.meals_count != 1 %}s{% endif %} &bull; {{ day.items_count }} item{% if day.items_count != 1 %}s{% endif %}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'nutrition:tracker' %}?date={{ day.date_iso }}" class="btn btn-secondary btn-sm">
+                        {% if day.is_selected %}Viewing Day{% else %}Edit Day{% endif %}
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% include "_pagination.html" with page_obj=page_obj base_query=pagination_query anchor="#diet-history" label="Diet history pagination" %}
+        {% else %}
+        <section class="empty-history-card">
+            <h2>No Diet History Yet</h2>
+            <p class="card-subtitle">Start adding foods above to track daily calories and protein over time.</p>
+        </section>
+        {% endif %}
+    </div>
+</section>
+
+<div class="split-modal-backdrop" id="food-log-modal" role="dialog" aria-modal="true" aria-labelledby="food-modal-title" hidden>
+    <div class="split-modal-card food-log-modal-card">
+        <div class="split-modal-header">
+            <div>
+                <h2 id="food-modal-title">Add Food</h2>
+                <p class="card-subtitle" id="food-modal-subtitle"></p>
+            </div>
+            <button type="button" class="alert-close" data-close-food-modal aria-label="Close food popup">&times;</button>
+        </div>
+
+        <form method="post" action="{% url 'nutrition:tracker' %}" class="auth-form" id="food-log-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_food">
+            <input type="hidden" name="date" value="{{ selected_date_iso }}">
+            <input type="hidden" name="food_key" id="food-modal-key-input" value="">
+
+            <div class="form-group">
+                <label for="food-modal-meal-select" class="form-label">When did you eat this?</label>
+                <select id="food-modal-meal-select" name="meal_slot" class="form-input">
+                    {% for slot in meal_slots %}
+                    <option value="{{ slot.key }}" {% if slot.key == 'breakfast' %}selected{% endif %}>{{ slot.emoji }} {{ slot.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="food-modal-qty-input" id="food-modal-qty-label" class="form-label">Quantity</label>
+                <div class="input-with-unit">
+                    <input type="number" id="food-modal-qty-input" name="quantity" step="any" min="0.01" max="5000" inputmode="decimal" class="form-input" required>
+                    <span class="input-unit" id="food-modal-unit-badge">g</span>
+                </div>
+                <div class="food-quick-presets" id="food-modal-presets"></div>
+            </div>
+
+            <div class="food-live-preview" id="food-modal-live-preview">
+                <div class="food-preview-chip">
+                    <span>Calories</span>
+                    <strong id="food-prev-kcal">0 kcal</strong>
+                </div>
+                <div class="food-preview-chip">
+                    <span>Protein</span>
+                    <strong id="food-prev-prot">0 g</strong>
+                </div>
+                <div class="food-preview-chip">
+                    <span>Carbs</span>
+                    <strong id="food-prev-carbs">0 g</strong>
+                </div>
+                <div class="food-preview-chip">
+                    <span>Fat</span>
+                    <strong id="food-prev-fat">0 g</strong>
+                </div>
+            </div>
+
+            <div class="split-modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-food-modal>Cancel</button>
+                <button type="submit" class="btn btn-primary">+ Add to Meal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="split-modal-backdrop" id="food-edit-modal" role="dialog" aria-modal="true" aria-labelledby="food-edit-modal-title" hidden>
+    <div class="split-modal-card food-edit-modal-card">
+        <div class="split-modal-header">
+            <div>
+                <h2 id="food-edit-modal-title">Edit Food Item</h2>
+                <p class="card-subtitle">Update name, serving size, or fill in calories, protein, carbs, and fat.</p>
+            </div>
+            <button type="button" class="alert-close" data-close-food-edit-modal aria-label="Close edit food popup">&times;</button>
+        </div>
+
+        <form method="post" action="{% url 'nutrition:tracker' %}" class="auth-form" id="food-edit-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit_food">
+            <input type="hidden" name="date" value="{{ selected_date_iso }}">
+            <input type="hidden" name="food_key" id="edit-food-key-input" value="">
+
+            <div class="form-row-two">
+                <div class="form-group">
+                    <label for="edit-food-name" class="form-label">Food Name</label>
+                    <input type="text" id="edit-food-name" name="edit_name" maxlength="80" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-food-category" class="form-label">Category</label>
+                    <select id="edit-food-category" name="edit_category" class="form-input">
+                        {% for cat in food_categories %}
+                        <option value="{{ cat.key }}">{{ cat.emoji }} {{ cat.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="diet-custom-macros-grid">
+                <div class="form-group">
+                    <label for="edit-food-unit" class="form-label">Unit</label>
+                    <select id="edit-food-unit" name="edit_unit" class="form-input">
+                        {% for u_key, u_label in unit_options %}
+                        <option value="{{ u_key }}">{{ u_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-food-base-qty" class="form-label">Per Qty</label>
+                    <input type="number" id="edit-food-base-qty" name="edit_base_qty" step="any" min="0.01" max="5000" inputmode="decimal" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-food-kcal" class="form-label">Calories</label>
+                    <input type="number" id="edit-food-kcal" name="edit_kcal" step="any" min="0" max="5000" inputmode="decimal" class="form-input" placeholder="e.g. 150">
+                </div>
+                <div class="form-group">
+                    <label for="edit-food-protein" class="form-label">Protein (g)</label>
+                    <input type="number" id="edit-food-protein" name="edit_protein" step="any" min="0" max="500" inputmode="decimal" class="form-input" placeholder="e.g. 6.3">
+                </div>
+                <div class="form-group">
+                    <label for="edit-food-carbs" class="form-label">Carbs (g)</label>
+                    <input type="number" id="edit-food-carbs" name="edit_carbs" step="any" min="0" max="500" inputmode="decimal" class="form-input" placeholder="optional">
+                </div>
+                <div class="form-group">
+                    <label for="edit-food-fat" class="form-label">Fat (g)</label>
+                    <input type="number" id="edit-food-fat" name="edit_fat" step="any" min="0" max="500" inputmode="decimal" class="form-input" placeholder="optional">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-food-note" class="form-label">Note (Optional)</label>
+                <input type="text" id="edit-food-note" name="edit_note" maxlength="120" class="form-input" placeholder="e.g. Homemade, 1 tbsp oil">
+            </div>
+
+            <label class="legend-check">
+                <input type="checkbox" id="edit-food-is-veg" name="edit_is_veg" value="1">
+                <span>Vegetarian Food</span>
+            </label>
+
+            <div class="split-modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-food-edit-modal>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="split-modal-backdrop" id="food-delete-modal" role="dialog" aria-modal="true" aria-labelledby="food-delete-modal-title" hidden>
+    <div class="split-modal-card food-delete-modal-card">
+        <div class="split-modal-header">
+            <div>
+                <h2 id="food-delete-modal-title">Remove Food Item?</h2>
+                <p class="card-subtitle" id="food-delete-modal-subtitle"></p>
+            </div>
+            <button type="button" class="alert-close" data-close-food-delete-modal aria-label="Close delete confirmation">&times;</button>
+        </div>
+        <p class="diet-delete-note">This removes the card from your food library. Past meal logs will remain untouched in your history.</p>
+        <div class="split-modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-food-delete-modal>Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirm-food-delete-btn">Delete Item</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

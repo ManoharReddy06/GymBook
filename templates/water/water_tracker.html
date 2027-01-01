@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Water Tracker | GymBook{% endblock %}
+
+{% block content %}
+<div class="page-note" data-dismissible-note="water_tracker_{{ user.id }}">
+    <p class="page-note-text">
+        Tap any container card below whenever you drink water (from a 50 ml cup up to a 2 L jug) to log it instantly.
+        Your daily total updates automatically in milliliters and liters and feeds straight into Analytics.
+    </p>
+    <button type="button" class="alert-close" data-dismiss-note aria-label="Close water tracker note">&times;</button>
+</div>
+
+<section class="history-header-card water-header-card" data-collapsible aria-labelledby="water-heading">
+    <div class="history-title-row">
+        <div>
+            <span class="eyebrow">Daily Hydration</span>
+            <h1 id="water-heading" class="saved-splits-title">Water Tracker</h1>
+            <p class="saved-splits-subtitle">
+                Tracking intake for <strong>{{ selected_date_display }}</strong>{% if is_today %} (Today){% endif %}.
+            </p>
+        </div>
+
+        <div class="collapsible-header-controls">
+            <a href="{% url 'analytics:dashboard' %}#water-analytics-heading" class="btn btn-secondary btn-sm">Water Analytics</a>
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        <div class="history-stats-grid water-kpi-grid">
+            <div class="history-stat-box">
+                <span class="history-stat-label">Total Consumed</span>
+                <strong class="history-stat-value">{{ day_total_display }}</strong>
+                <span class="stat-delta-pill {% if goal_reached %}is-reached{% endif %}">{{ day_total_ml }} ml total</span>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Daily Goal</span>
+                <strong class="history-stat-value">{{ goal_display }}</strong>
+                {% if goal_reached %}
+                <span class="stat-delta-pill is-reached">&#x2713; Goal Reached</span>
+                {% else %}
+                <span class="stat-delta-pill">{{ remaining_display }} left</span>
+                {% endif %}
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Drink Logs</span>
+                <strong class="history-stat-value">{{ day_logs_count }}</strong>
+                <span class="stat-delta-pill">{{ progress_pct }}% of goal</span>
+            </div>
+            <div class="history-stat-box">
+                <span class="history-stat-label">Tracked Days</span>
+                <strong class="history-stat-value">{{ total_logged_days }}</strong>
+            </div>
+        </div>
+
+        <div class="goal-progress-wrap water-progress-wrap">
+            <div class="goal-progress-labels">
+                <span>Hydration Progress ({{ day_total_display }} / {{ goal_display }})</span>
+                <span>{{ progress_pct }}%</span>
+            </div>
+            <div class="goal-progress-track">
+                <div class="goal-progress-fill water-progress-fill" style="width: {{ progress_pct }}%;"></div>
+            </div>
+        </div>
+
+        <div class="water-controls-bar">
+            <form method="get" action="{% url 'water:tracker' %}" class="history-date-inline-form inline-date-form">
+                <label for="water-date-input" class="form-label">Select Date</label>
+                <div class="date-input-control">
+                    <input type="date" id="water-date-input" name="date" class="form-input date-picker-input has-calendar-btn" value="{{ selected_date_iso }}">
+                    <button type="button" class="date-calendar-btn" data-open-date-picker="water-date-input" aria-label="Open calendar to select date" title="Open calendar">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </button>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Load Date</button>
+            </form>
+
+            <form method="post" action="{% url 'water:tracker' %}" class="history-date-inline-form inline-goal-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_goal">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <label for="water-goal-input" class="form-label">Daily Goal (L)</label>
+                <input type="number" step="any" min="0.5" max="15" inputmode="decimal" id="water-goal-input" name="daily_goal_l" class="form-input water-goal-input" value="{{ goal_liters_input }}">
+                <button type="submit" class="btn btn-primary btn-sm">Save Goal</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="analytics-card water-containers-section" data-collapsible aria-labelledby="containers-heading">
+    <div class="analytics-card-header">
+        <div>
+            <h2 id="containers-heading" class="saved-splits-title">Add Water Intake</h2>
+            <p class="saved-splits-subtitle">Click a container diagram to immediately add that amount to {{ selected_date_display }}.</p>
+        </div>
+        <div class="collapsible-header-controls">
+            {% if day_logs %}
+            <form method="post" action="{% url 'water:tracker' %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="undo_last">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <button type="submit" class="btn btn-ghost btn-sm">Undo Last</button>
+            </form>
+            {% endif %}
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        <div class="water-containers-grid">
+            {% for item in containers %}
+            <form method="post" action="{% url 'water:tracker' %}" class="water-container-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_water">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <input type="hidden" name="container_key" value="{{ item.key }}">
+                <button type="submit" class="water-container-card" aria-label="Add {{ item.label }}">
+                    <div class="water-container-media">
+                        <img src="{% static item.image %}?v=2" alt="{{ item.label }} diagram" class="water-container-img" loading="lazy">
+                    </div>
+                    <div class="water-container-info">
+                        <strong class="water-container-title">{{ item.label }}</strong>
+                        <span class="water-container-sub">{{ item.subtitle }}</span>
+                        <span class="water-add-pill">+ Add {{ item.short_label }}</span>
+                    </div>
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+
+        <div class="additional-measurements-block is-collapsed" data-collapsible>
+            <div class="additional-measurements-top">
+                <div>
+                    <h3 class="additional-measurements-title">Additional Option: Custom Water Amount</h3>
+                    <p class="card-subtitle">Enter any custom amount in ml (e.g., 350 ml or 600 ml).</p>
+                </div>
+                <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="false" aria-label="Expand section" title="Expand">+</button>
+            </div>
+            <div class="collapsible-body" data-collapse-body hidden>
+                <form method="post" action="{% url 'water:tracker' %}" class="water-custom-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_water">
+                    <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                    <input type="hidden" name="container_key" value="custom">
+                    <label for="custom-water-ml" class="form-label">Amount (ml)</label>
+                    <input type="number" id="custom-water-ml" name="custom_ml" min="10" max="5000" step="1" inputmode="numeric" class="form-input water-custom-input" placeholder="e.g. 350" required>
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add Custom</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="analytics-card water-today-logs-section" data-collapsible aria-labelledby="today-logs-heading">
+    <div class="analytics-card-header">
+        <div>
+            <h2 id="today-logs-heading" class="saved-splits-title">Logs for {{ selected_date_display }}</h2>
+            <p class="saved-splits-subtitle">Total: <strong>{{ day_total_display }}</strong> across {{ day_logs_count }} entr{% if day_logs_count == 1 %}y{% else %}ies{% endif %}.</p>
+        </div>
+        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        {% if day_logs %}
+        <div class="water-logs-strip">
+            {% for log in day_logs %}
+            <div class="water-log-chip">
+                {% if log.image %}
+                <img src="{% static log.image %}?v=2" alt="" class="water-log-mini-img" width="36" height="36">
+                {% endif %}
+                <div class="water-log-chip-text">
+                    <strong>{{ log.volume_display }}</strong>
+                    <span>{{ log.container_label }} &bull; {{ log.time_display }}</span>
+                </div>
+                <form method="post" action="{% url 'water:tracker' %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_log">
+                    <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                    <input type="hidden" name="log_id" value="{{ log.id }}">
+                    <button type="submit" class="alert-close" aria-label="Remove {{ log.container_label }}">&times;</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="chart-empty-state">
+            No water drinks logged for {{ selected_date_display }} yet. Tap any container card above to add your first glass!
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section id="water-history" class="progress-history-section" data-collapsible aria-labelledby="water-history-heading">
+    <div class="history-header-card">
+        <div class="history-title-row">
+            <div>
+                <h2 id="water-history-heading" class="saved-splits-title">Daily Water History</h2>
+                <p class="saved-splits-subtitle">Day-by-day totals showing your past hydration logs (5 days per page).</p>
+            </div>
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+        {% url 'water:tracker' as water_url %}
+        {% include "_history_filter_bar.html" with form_action=water_url filter_id_prefix="water-history" extra_hidden_date=selected_date_iso date_filter=date_filter clear_url=clear_url export_pdf_url=export_pdf_url %}
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+        {% if history_days %}
+        <div class="progress-history-list">
+            {% for day in history_days %}
+            <article class="progress-history-card">
+                <div class="progress-history-card-top">
+                    <div>
+                        <h3 class="history-day-title">{{ day.formatted_date }}</h3>
+                        <div class="progress-card-badges">
+                            <span class="splits-counter">{{ day.total_display }}</span>
+                            <span class="stat-delta-pill {% if day.met_goal %}is-reached{% endif %}">{{ day.progress_pct }}% of {{ goal_display }}</span>
+                            <span class="day-status-pill">{{ day.entry_count }} drink{% if day.entry_count != 1 %}s{% endif %}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'water:tracker' %}?date={{ day.date_iso }}" class="btn btn-secondary btn-sm">
+                        {% if day.is_selected %}Viewing Day{% else %}Edit Day{% endif %}
+                    </a>
+                </div>
+
+                <div class="history-sets-list">
+                    {% for item in day.entries %}
+                    <div class="history-set-pill">
+                        <span class="history-set-num">{{ item.time_display }}</span>
+                        <strong class="history-set-val">{{ item.volume_display }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% include "_pagination.html" with page_obj=page_obj base_query=pagination_query anchor="#water-history" label="Water history pagination" %}
+        {% else %}
+        <section class="empty-history-card">
+            <h2>No Water History Yet</h2>
+            <p class="card-subtitle">Start tapping any container card above to track your daily hydration history.</p>
+        </section>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Workout History | GymBook{% endblock %}
+
+{% block content %}
+<div class="page-note" data-dismissible-note="workout_history_{{ user.id }}">
+    <p class="page-note-text">
+        Workout History keeps every exercise, set count, weight lifted, and rep count you logged by date.
+        Filter by muscle group or date to review past sessions or jump back in to update any day.
+    </p>
+    <button
+        type="button"
+        class="alert-close"
+        data-dismiss-note
+        aria-label="Close workout history note"
+    >
+        &times;
+    </button>
+</div>
+
+<section class="history-header-card" data-collapsible>
+    <div class="history-title-row">
+        <div>
+            <h1 class="saved-splits-title">Workout History</h1>
+            <p class="saved-splits-subtitle">
+                Complete record of your logged exercises, set weights, and rep counts.
+            </p>
+        </div>
+        <div class="collapsible-header-controls">
+            <a href="{% url 'workouts:workout_tracking' %}" class="btn btn-primary btn-sm">
+                Log Workout
+            </a>
+            <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+        </div>
+    </div>
+
+    <div class="collapsible-body" data-collapse-body>
+
+    <div class="history-stats-grid">
+        <div class="history-stat-box">
+            <span class="history-stat-label">Workout Days</span>
+            <strong class="history-stat-value">{{ total_days }}</strong>
+        </div>
+        <div class="history-stat-box">
+            <span class="history-stat-label">Exercises</span>
+            <strong class="history-stat-value">{{ total_exercises }}</strong>
+        </div>
+        <div class="history-stat-box">
+            <span class="history-stat-label">Total Sets</span>
+            <strong class="history-stat-value">{{ total_sets }}</strong>
+        </div>
+        <div class="history-stat-box">
+            <span class="history-stat-label">Total Volume</span>
+            <strong class="history-stat-value">{{ total_volume_display }} kg</strong>
+        </div>
+        {% if total_cardio_minutes %}
+        <div class="history-stat-box">
+            <span class="history-stat-label">Cardio Time</span>
+            <strong class="history-stat-value">{{ total_cardio_minutes }} min</strong>
+        </div>
+        {% endif %}
+    </div>
+
+    {% url 'workouts:workout_history' as workout_history_url %}
+    {% include "_history_filter_bar.html" with form_action=workout_history_url filter_id_prefix="workout-history" show_category_filter=True filter_categories=filter_categories active_category=active_category active_category_label=active_category_label date_filter=date_filter clear_url=clear_url export_pdf_url=export_pdf_url %}
+    </div>
+</section>
+
+{% if history_days %}
+    <div class="history-days-list">
+        {% for day in history_days %}
+            <section class="history-day-card" data-collapsible>
+                <div class="history-day-header">
+                    <div>
+                        <h2 class="history-day-title">{{ day.formatted_date }}</h2>
+                        {% if day.split_summary %}
+                            <p class="history-day-split">
+                                Split: {{ day.split_summary }}
+                                {% if day.is_skipped %}
+                                    <span class="skipped-badge">Skipped</span>
+                                {% elif day.is_override %}
+                                    <span class="override-badge">Single-Day Change</span>
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="history-day-actions">
+                        {% if day.entries %}
+                            {% if day.day_volume > 0 %}
+                            <span class="splits-counter">{{ day.day_volume_display }} kg volume</span>
+                            {% endif %}
+                            {% if day.day_cardio_minutes %}
+                            <span class="splits-counter">{{ day.day_cardio_minutes }} min cardio</span>
+                            {% endif %}
+                            {% if day.day_volume == 0 and not day.day_cardio_minutes %}
+                            <span class="splits-counter">Bodyweight</span>
+                            {% endif %}
+                        {% endif %}
+                        {% if day.is_skipped and day.skip_override_id %}
+                            <form method="post" action="{% url 'workouts:workout_history' %}" class="inline-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_skip">
+                                <input type="hidden" name="override_id" value="{{ day.skip_override_id }}">
+                                <button type="submit" class="btn btn-ghost btn-xs">Clear Skip</button>
+                            </form>
+                        {% endif %}
+                        <a
+                            href="{% url 'workouts:workout_tracking' %}?date={{ day.date_iso }}"
+                            class="btn btn-secondary btn-sm"
+                        >
+                            Edit Day
+                        </a>
+                        <button type="button" class="collapse-toggle-btn" data-collapse-toggle aria-expanded="true" aria-label="Collapse section" title="Collapse">&minus;</button>
+                    </div>
+                </div>
+
+                <div class="collapsible-body" data-collapse-body>
+
+                {% if day.entries %}
+                <div class="history-entries-grid">
+                    {% for entry in day.entries %}
+                        <article class="history-entry-card">
+                            <div class="history-entry-top">
+                                <div class="history-entry-meta">
+                                    <span class="variation-avatar" aria-hidden="true">{{ entry.emoji }}</span>
+                                    <div>
+                                        <h3 class="history-entry-name">{{ entry.variation_name }}</h3>
+                                        <p class="history-entry-sub">
+                                            {{ entry.category_emoji }} {{ entry.category_label }}
+                                            {% if entry.is_cardio %}
+                                                &bull; {{ entry.duration_minutes }} min
+                                            {% elif entry.is_bodyweight_only %}
+                                                &bull; {{ entry.sets_count }} set{% if entry.sets_count != 1 %}s{% endif %}
+                                                &bull; Bodyweight ({{ entry.total_reps }} reps)
+                                            {% else %}
+                                                &bull; {{ entry.sets_count }} set{% if entry.sets_count != 1 %}s{% endif %}
+                                                &bull; {{ entry.volume_display }} kg
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <form method="post" action="{% url 'workouts:workout_history' %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_log">
+                                    <input type="hidden" name="log_id" value="{{ entry.id }}">
+                                    <button type="submit" class="btn btn-ghost btn-xs">Delete</button>
+                                </form>
+                            </div>
+
+                            <div class="history-sets-list">
+                                {% if entry.is_cardio %}
+                                    <div class="history-set-pill">
+                                        <span class="history-set-num">Duration</span>
+                                        <strong class="history-set-val">{{ entry.duration_minutes }} min</strong>
+                                    </div>
+                                {% else %}
+                                    {% for s in entry.sets %}
+                                        <div class="history-set-pill">
+                                            <span class="history-set-num">Set {{ s.set_number }}</span>
+                                            {% if s.is_bodyweight %}
+                                                <strong class="history-set-val">{{ s.reps }} reps</strong>
+                                            {% else %}
+                                                <strong class="history-set-val">{{ s.weight }} kg &times; {{ s.reps }} reps</strong>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% elif day.is_skipped %}
+                    <div class="history-skipped-box">
+                        <span>&#x23ED;&#xFE0F;</span>
+                        <span>
+                            Workout skipped for this day{% if day.skip_note %} &mdash; {{ day.skip_note }}{% endif %}.
+                        </span>
+                    </div>
+                {% endif %}
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+
+    {% include "_pagination.html" with page_obj=page_obj base_query=pagination_query label="Workout history pagination" %}
+{% else %}
+    <section class="history-empty-card">
+        <h2>No Workouts Logged Yet</h2>
+        <p>
+            Select a date on Workout Tracking, click any active exercise variation, and save your
+            sets, weights, and reps to see your history here.
+        </p>
+        <a href="{% url 'workouts:workout_tracking' %}" class="btn btn-primary">
+            Go to Workout Tracking
+        </a>
+    </section>
+{% endif %}
+{% endblock %}

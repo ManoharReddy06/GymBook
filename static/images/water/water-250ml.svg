@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="250 ml water container">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#202024"/>
+      <stop offset="100%" stop-color="#141416"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e4e4e7" stop-opacity="0.28"/>
+      <stop offset="22%" stop-color="#93c5fd" stop-opacity="0.10"/>
+      <stop offset="78%" stop-color="#60a5fa" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.20"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="jugCapGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="220" height="220" rx="22" fill="url(#bgGrad)"/>
+  <circle cx="176" cy="40" r="34" fill="#60a5fa" opacity="0.08"/>
+  <circle cx="38" cy="184" r="24" fill="#a78bfa" opacity="0.08"/>
+
+  <ellipse cx="110" cy="184" rx="52" ry="9" fill="url(#shadowGrad)"/>
+  <path d="M142 98 C166 96, 168 148, 138 152" fill="none" stroke="#3b82f6" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M142 98 C166 96, 168 148, 138 152" fill="none" stroke="#dbeafe" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M74 66 L80 175 Q81 183 110 183 Q139 183 140 175 L146 66 Z" fill="url(#glassGrad)" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M76 92 Q93 86 110 92 T144 92 L139 174 Q138 180 110 180 Q82 180 81 174 Z" fill="url(#waterGrad)"/>
+  <ellipse cx="110" cy="92" rx="34" ry="5.5" fill="#bae6fd" opacity="0.88"/>
+  <ellipse cx="110" cy="66" rx="36" ry="6.6" fill="#ffffff" fill-opacity="0.78" stroke="#60a5fa" stroke-width="2.3"/>
+  <path d="M88 80 L92 170" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.28"/>
+  <line x1="126" y1="118" x2="136" y2="118" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <line x1="126" y1="138" x2="135" y2="138" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <line x1="125" y1="158" x2="134" y2="158" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+
+  <g transform="translate(14 14)">
+    <rect width="62" height="26" rx="13" fill="#26262a" stroke="#3f3f46" stroke-width="1.5"/>
+    <text x="31" y="17.5" text-anchor="middle" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#f4f4f5">250 ml</text>
+  </g>
+</svg>

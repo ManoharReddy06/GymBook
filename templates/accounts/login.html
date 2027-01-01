@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In | GymBook{% endblock %}
+
+{% block content %}
+<section class="login-split">
+    <aside class="login-aside" aria-label="Welcome banner">
+        <div class="login-aside-content">
+            <span class="eyebrow">GymBook</span>
+            <h1 class="aside-title">Welcome</h1>
+            <p class="aside-copy">Log in here to access GymBook.</p>
+        </div>
+
+        <div class="login-aside-bg" aria-hidden="true">
+            <img
+                src="{% static 'images/gym-avatar.jpg' %}"
+                alt=""
+                class="gym-body-avatar"
+            />
+        </div>
+    </aside>
+
+    <div class="login-card-wrap">
+        <div class="auth-card">
+            <div class="card-header">
+                <h2>Sign In</h2>
+                <p class="card-subtitle">Enter your username or email to continue.</p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:login' %}" class="auth-form" novalidate data-auth-form>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-error" role="alert">
+                        <div class="alert-stack">
+                            <div>
+                                {% for error in form.non_field_errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                            <div class="forgot-password-row">
+                                <span class="forgot-password-hint">Need help getting back in?</span>
+                                <a
+                                    href="{% url 'accounts:password_reset' %}{% if form.username.value and '@' in form.username.value %}?email={{ form.username.value|urlencode }}{% endif %}"
+                                    class="btn btn-secondary btn-sm"
+                                >
+                                    Forgot Password?
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                        {{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.username.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}" class="form-label">
+                        {{ form.password.label }}
+                    </label>
+                    <div class="password-field">
+                        {{ form.password }}
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="{{ form.password.id_for_label }}"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            Show
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.password.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary btn-block" data-submit-label="Signing in...">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account yet?
+                <a href="{% url 'accounts:register' %}">Create an account</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
